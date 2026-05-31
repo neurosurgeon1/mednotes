@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedAtlas — MBBS Study Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070d1a;
+  --bg2: #0b1526;
+  --surface: #0f1e35;
+  --surface2: #162540;
+  --border: rgba(255,255,255,0.07);
+  --border-med: rgba(255,255,255,0.13);
+  --text: #dce8f5;
+  --text-sub: #8ba3be;
+  --text-muted: #5a7290;
+  --anatomy: #e05d5d;
+  --anatomy-dim: rgba(224,93,93,0.12);
+  --physio: #10b981;
+  --physio-dim: rgba(16,185,129,0.12);
+  --biochem: #f59e0b;
+  --biochem-dim: rgba(245,158,11,0.12);
+  --accent: #4f8ef7;
+  --key-bg: rgba(79,142,247,0.13);
+  --mnem-bg: rgba(167,139,250,0.13);
+  --clin-bg: rgba(251,146,60,0.13);
+  --exam-bg: rgba(52,211,153,0.13);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;font-weight:400;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:0.75rem;padding:0.875rem 2rem;background:rgba(7,13,26,0.93);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-brand{display:flex;align-items:center;gap:0.5rem;font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--text);cursor:pointer;flex-shrink:0;}
+.nav-brand .sym{font-size:1.3rem;filter:drop-shadow(0 0 6px var(--accent));}
+.nav-links{display:flex;align-items:center;gap:0.2rem;margin-left:1.25rem;flex:1;flex-wrap:wrap;}
+.nav-link{padding:0.38rem 0.85rem;border-radius:999px;font-size:0.85rem;font-weight:700;letter-spacing:0.02em;cursor:pointer;border:none;background:transparent;color:var(--text-sub);transition:all 0.2s;white-space:nowrap;font-family:'Lato',sans-serif;}
+.nav-link:hover{color:var(--text);background:var(--surface);}
+.nl-home{background:rgba(79,142,247,0.15);color:var(--accent);}
+.nl-anat{background:var(--anatomy-dim);color:var(--anatomy);}
+.nl-physio{background:var(--physio-dim);color:var(--physio);}
+.nl-biochem{background:var(--biochem-dim);color:var(--biochem);}
+.nav-search{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border-med);border-radius:999px;padding:0.35rem 1rem;gap:0.4rem;max-width:220px;width:100%;}
+.nav-search input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Lato',sans-serif;font-size:0.85rem;width:100%;}
+.nav-search input::placeholder{color:var(--text-muted);}
+
+/* ── SECTIONS ── */
+.section{display:none;min-height:100vh;padding-top:68px;}
+.section.active{display:block;}
+#home.active{display:flex;flex-direction:column;align-items:center;}
+
+/* ── HOME ── */
+.hero{text-align:center;padding:5rem 2rem 2.5rem;position:relative;width:100%;}
+.hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:700px;height:450px;background:radial-gradient(ellipse at center,rgba(79,142,247,0.07) 0%,transparent 70%);pointer-events:none;}
+.hero-sub{font-size:0.75rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;font-weight:700;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,6vw,4.5rem);font-weight:700;line-height:1.1;margin-bottom:1rem;}
+.hero h1 em{font-style:italic;color:var(--accent);}
+.hero-desc{font-size:1rem;color:var(--text-sub);max-width:420px;margin:0 auto 2.5rem;}
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.25rem;padding:0 2rem 5rem;max-width:960px;width:100%;}
+.subject-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.75rem;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;}
+.subject-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.subject-card.anat::before{background:var(--anatomy);}
+.subject-card.physio::before{background:var(--physio);}
+.subject-card.biochem::before{background:var(--biochem);}
+.subject-card:hover{transform:translateY(-5px);border-color:var(--border-med);box-shadow:0 20px 50px rgba(0,0,0,0.35);}
+.card-icon{font-size:2.2rem;margin-bottom:0.9rem;display:block;}
+.card-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:600;margin-bottom:0.4rem;}
+.subject-card.anat .card-title{color:var(--anatomy);}
+.subject-card.physio .card-title{color:var(--physio);}
+.subject-card.biochem .card-title{color:var(--biochem);}
+.card-desc{font-size:0.875rem;color:var(--text-sub);margin-bottom:1.1rem;line-height:1.6;}
+.card-count{font-size:0.75rem;color:var(--text-muted);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}
+.reset-hint{text-align:center;margin-top:-2rem;margin-bottom:3rem;padding:1rem 2rem;max-width:600px;}
+.reset-hint p{font-size:0.82rem;color:var(--text-muted);background:var(--surface);border:1px solid var(--border-med);border-radius:10px;padding:0.75rem 1.25rem;line-height:1.6;}
+.reset-hint strong{color:var(--accent);}
+
+/* ── SUBJECT HEADER ── */
+.subject-header{padding:2.5rem 2rem 1.25rem;max-width:1080px;margin:0 auto;}
+.sh-inner{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.subject-title{font-family:'Playfair Display',serif;font-size:2.3rem;font-weight:700;}
+.subject-subtitle{color:var(--text-sub);font-size:0.9rem;margin-top:0.2rem;}
+.topic-filter{display:flex;background:var(--surface);border:1px solid var(--border-med);border-radius:999px;padding:0.38rem 1rem;gap:0.4rem;align-items:center;}
+.topic-filter input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Lato',sans-serif;font-size:0.85rem;width:190px;}
+.topic-filter input::placeholder{color:var(--text-muted);}
+.prog-wrap{margin-top:0.9rem;display:flex;align-items:center;gap:1rem;}
+.prog-bg{flex:1;height:5px;background:var(--border);border-radius:999px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:999px;transition:width 0.4s ease;}
+.prog-label{font-size:0.78rem;color:var(--text-muted);white-space:nowrap;font-weight:700;}
+
+/* ── TOPICS ── */
+.topics-container{padding:0 2rem 5rem;max-width:1080px;margin:0 auto;display:grid;gap:0.75rem;}
+.topic-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;overflow:hidden;transition:border-color 0.2s;}
+.topic-card.done{border-color:rgba(16,185,129,0.28);}
+.topic-header{display:flex;align-items:center;gap:0.85rem;padding:1rem 1.4rem;cursor:pointer;transition:background 0.2s;user-select:none;}
+.topic-header:hover{background:var(--surface2);}
+.topic-num{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text-muted);width:22px;flex-shrink:0;}
+.topic-name{flex:1;font-size:0.975rem;font-weight:700;letter-spacing:0.01em;}
+.done-badge{background:rgba(16,185,129,0.15);color:var(--physio);font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:999px;display:none;}
+.topic-card.done .done-badge{display:block;}
+.note-item.story{background:rgba(99,179,237,0.12);border-left:3px solid #63b3ed;}
+.story .note-label{color:#63b3ed;}
+.cadav-btn{border-color:rgba(245,158,11,0.3);color:var(--biochem);}
+.cadav-btn:hover{background:rgba(245,158,11,0.1);}
+.cadav-btn.active{background:rgba(245,158,11,0.15);}
+.unsw-btn{border-color:rgba(52,211,153,0.3);color:var(--physio);font-size:0.78rem;}
+.unsw-btn:hover{background:rgba(52,211,153,0.1);}
+.gal2-wrap{margin-top:0.6rem;}
+.gal-section-label{font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;}
+.topic-toggle{color:var(--text-muted);font-size:0.7rem;transition:transform 0.3s;}
+.topic-card.open .topic-toggle{transform:rotate(180deg);}
+.topic-body{display:none;padding:0 1.4rem 1.4rem;border-top:1px solid var(--border);}
+.topic-card.open .topic-body{display:block;animation:fadeUp 0.2s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── NOTES ── */
+.notes-list{display:flex;flex-direction:column;gap:0.55rem;margin:1rem 0;}
+.note-item{display:flex;gap:0.7rem;padding:0.7rem 0.9rem;border-radius:8px;font-size:0.875rem;line-height:1.65;align-items:flex-start;}
+.note-item.key{background:var(--key-bg);}
+.note-item.mnemonic{background:var(--mnem-bg);}
+.note-item.clinical{background:var(--clin-bg);}
+.note-item.exam{background:var(--exam-bg);}
+.note-icon{flex-shrink:0;font-size:0.9rem;margin-top:0.05rem;}
+.note-label{font-size:0.63rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;opacity:0.75;margin-bottom:0.2rem;}
+.key .note-label{color:var(--accent);}
+.mnemonic .note-label{color:#a78bfa;}
+.clinical .note-label{color:#fb923c;}
+.exam .note-label{color:#34d399;}
+
+/* ── ACTIONS ── */
+.topic-actions{display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);}
+.action-btn{padding:0.45rem 0.9rem;border-radius:7px;font-size:0.8rem;font-weight:700;font-family:'Lato',sans-serif;letter-spacing:0.02em;cursor:pointer;border:1px solid var(--border-med);background:var(--surface2);color:var(--text-sub);transition:all 0.2s;display:flex;align-items:center;gap:0.35rem;}
+.action-btn:hover{background:rgba(255,255,255,0.07);color:var(--text);}
+.img-btn{border-color:rgba(79,142,247,0.3);color:var(--accent);}
+.img-btn:hover{background:rgba(79,142,247,0.1);}
+.img-btn.active{background:rgba(79,142,247,0.15);}
+.done-btn{border-color:rgba(16,185,129,0.3);color:var(--physio);}
+.done-btn:hover{background:rgba(16,185,129,0.1);}
+.done-btn.marked{background:rgba(16,185,129,0.15);}
+
+/* ── IMAGE GALLERY ── */
+.image-gallery{display:none;margin-top:1rem;padding:1rem;background:var(--bg2);border-radius:8px;border:1px solid var(--border);}
+.image-gallery.visible{display:block;}
+.gal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.7rem;flex-wrap:wrap;gap:0.5rem;}
+.gal-title{font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);}
+.gal-source a{color:var(--accent);text-decoration:none;font-size:0.75rem;}
+.gal-source a:hover{text-decoration:underline;}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.5rem;}
+.gal-img-wrap{border-radius:7px;overflow:hidden;aspect-ratio:1;background:var(--surface);cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;}
+.gal-img-wrap:hover{transform:scale(1.04);box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+.gal-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+.gal-loading{text-align:center;padding:2rem;color:var(--text-muted);font-size:0.875rem;}
+.gal-empty{text-align:center;padding:1.5rem;color:var(--text-muted);font-size:0.875rem;}
+.gal-empty a{color:var(--accent);text-decoration:none;}
+
+/* ── LIGHTBOX ── */
+.lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.93);align-items:center;justify-content:center;padding:2rem;}
+.lightbox.open{display:flex;}
+.lb-content{position:relative;max-width:90vw;max-height:90vh;}
+.lb-img{max-width:100%;max-height:85vh;border-radius:8px;object-fit:contain;display:block;}
+.lb-close{position:absolute;top:-2.5rem;right:0;background:rgba(255,255,255,0.12);border:none;color:white;width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
+.lb-close:hover{background:rgba(255,255,255,0.2);}
+.lb-caption{text-align:center;margin-top:0.6rem;font-size:0.78rem;color:rgba(255,255,255,0.45);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px;}
+
+/* ── FOOTER ── */
+footer{text-align:center;padding:1.75rem 2rem;color:var(--text-muted);font-size:0.78rem;border-top:1px solid var(--border);}
+footer a{color:var(--accent);text-decoration:none;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  nav{padding:0.7rem 1rem;gap:0.4rem;}
+  .nav-links{margin-left:0.4rem;gap:0;}
+  .nav-link{padding:0.3rem 0.55rem;font-size:0.78rem;}
+  .nav-search{display:none;}
+  .hero{padding:3rem 1rem 2rem;}
+  .subject-grid{padding:0 1rem 3rem;gap:1rem;}
+  .subject-header{padding:1.75rem 1rem 1rem;}
+  .topics-container{padding:0 1rem 3rem;}
+  .topic-filter input{width:130px;}
+  .gal-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));}
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-brand" onclick="showSection('home')">
+    <span class="sym">⚕️</span> MedAtlas
+  </div>
+  <div class="nav-links">
+    <button class="nav-link nl-home" id="nl-home" onclick="showSection('home')">Home</button>
+    <button class="nav-link" id="nl-anatomy" onclick="showSection('anatomy')">Anatomy</button>
+    <button class="nav-link" id="nl-physiology" onclick="showSection('physiology')">Physiology</button>
+    <button class="nav-link" id="nl-biochemistry" onclick="showSection('biochemistry')">Biochemistry</button>
+  </div>
+  <div class="nav-search">
+    <span style="color:var(--text-muted);font-size:0.85rem;">🔍</span>
+    <input type="text" id="globalSearch" placeholder="Search all topics..." oninput="handleGlobalSearch(this.value)">
+  </div>
+</nav>
+
+<!-- ── LIGHTBOX ── -->
+<div class="lightbox" id="lightbox" onclick="closeLightboxBg(event)">
+  <div class="lb-content">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <img class="lb-img" id="lbImg" src="" alt="">
+    <p class="lb-caption" id="lbCaption"></p>
+  </div>
+</div>
+
+<!-- ── HOME ── -->
+<section class="section" id="home">
+  <div class="hero">
+    <div class="hero-sub">UNILAG · MBBS Programme</div>
+    <h1>Your Study <em>Atlas</em></h1>
+    <p class="hero-desc">Structured notes, mnemonics, clinical pearls, and on-demand medical images — all in one place.</p>
+  </div>
+  <div class="subject-grid">
+    <div class="subject-card anat" onclick="showSection('anatomy')">
+      <span class="card-icon">🦴</span>
+      <div class="card-title">Anatomy</div>
+      <p class="card-desc">Muscles, nerves, blood supply, histology — upper and lower limb, head &amp; neck, thorax, abdomen.</p>
+      <div class="card-count">35 topics · Illustrated + Cadaveric images</div>
+    </div>
+    <div class="subject-card physio" onclick="showSection('physiology')">
+      <span class="card-icon">❤️</span>
+      <div class="card-title">Physiology</div>
+      <p class="card-desc">Cardiovascular, respiratory, renal, GI, neurophysiology — exam-focused, clinically grounded.</p>
+      <div class="card-count">35 topics · Illustrated + Cadaveric images</div>
+    </div>
+    <div class="subject-card biochem" onclick="showSection('biochemistry')">
+      <span class="card-icon">⚗️</span>
+      <div class="card-title">Biochemistry</div>
+      <p class="card-desc">Glycolysis, TCA cycle, enzyme kinetics, DNA, vitamins — pathways made simple.</p>
+      <div class="card-count">35 topics · Illustrated + Cadaveric images</div>
+    </div>
+  </div>
+  <div class="reset-hint">
+    <p>💡 <strong>After a session reset:</strong> Share your GitHub repo link with Claude in a new chat and your site will be picked up exactly where it was left. Your progress is saved locally in your browser.</p>
+  </div>
+</section>
+
+<!-- ── ANATOMY ── -->
+<section class="section" id="anatomy">
+  <div class="subject-header">
+    <div class="sh-inner">
+      <div>
+        <h2 class="subject-title" style="color:var(--anatomy)">Anatomy</h2>
+        <p class="subject-subtitle">Structure, function, and clinical application</p>
+      </div>
+      <div class="topic-filter">
+        <span style="color:var(--text-muted)">🔍</span>
+        <input type="text" placeholder="Filter topics..." oninput="filterTopics('anatomy',this.value)">
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-bg"><div class="prog-fill" id="prog-anatomy" style="background:var(--anatomy);width:0%"></div></div>
+      <span class="prog-label" id="prog-label-anatomy">0 / 10 done</span>
+    </div>
+  </div>
+  <div class="topics-container" id="topics-anatomy"></div>
+</section>
+
+<!-- ── PHYSIOLOGY ── -->
+<section class="section" id="physiology">
+  <div class="subject-header">
+    <div class="sh-inner">
+      <div>
+        <h2 class="subject-title" style="color:var(--physio)">Physiology</h2>
+        <p class="subject-subtitle">How the body systems function</p>
+      </div>
+      <div class="topic-filter">
+        <span style="color:var(--text-muted)">🔍</span>
+        <input type="text" placeholder="Filter topics..." oninput="filterTopics('physiology',this.value)">
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-bg"><div class="prog-fill" id="prog-physiology" style="background:var(--physio);width:0%"></div></div>
+      <span class="prog-label" id="prog-label-physiology">0 / 10 done</span>
+    </div>
+  </div>
+  <div class="topics-container" id="topics-physiology"></div>
+</section>
+
+<!-- ── BIOCHEMISTRY ── -->
+<section class="section" id="biochemistry">
+  <div class="subject-header">
+    <div class="sh-inner">
+      <div>
+        <h2 class="subject-title" style="color:var(--biochem)">Biochemistry</h2>
+        <p class="subject-subtitle">Chemical basis of life and metabolism</p>
+      </div>
+      <div class="topic-filter">
+        <span style="color:var(--text-muted)">🔍</span>
+        <input type="text" placeholder="Filter topics..." oninput="filterTopics('biochemistry',this.value)">
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-bg"><div class="prog-fill" id="prog-biochemistry" style="background:var(--biochem);width:0%"></div></div>
+      <span class="prog-label" id="prog-label-biochemistry">0 / 10 done</span>
+    </div>
+  </div>
+  <div class="topics-container" id="topics-biochemistry"></div>
+</section>
+
+<footer>
+  MedAtlas — Built for UNILAG MBBS &nbsp;·&nbsp; 
+  Images sourced from <a href="https://commons.wikimedia.org" target="_blank">Wikimedia Commons</a> (CC licensed, trusted medical source) &nbsp;·&nbsp;
+  Progress saved in your browser
+</footer>
+
+<script>
+// ════════════════════════════════════════════
+// CONTENT DATA — FULL PRECLINICAL MBBS CURRICULUM
+// ════════════════════════════════════════════
+const CONTENT = {
+  anatomy: [
+    // ── 1 ──
+    {id:'general-anatomy',title:'General Anatomy Principles',searchTerm:'anatomical position body planes human anatomy diagram educational',notes:[
+      {type:'story',text:'Think of anatomy as learning the map of a city before you drive through it. You must know WHERE things are and what they are CALLED before you can understand what they DO. Anatomical position is the universal \'GPS reference point\' — every direction (left, right, front, back, above, below) only makes sense when both you and your patient are standing in this same standard position. Planes are like slices through the city — a sagittal plane slices it left and right (like cutting a hotdog bun), coronal slices front and back (like cutting a book), transverse slices top and bottom (like cutting a sandwich). Master these terms and every anatomy description will make instant sense.'},
+      {type:'key',text:'Anatomical position: Erect, eyes forward, arms at sides, palms facing FORWARD (supinated). All anatomical descriptions reference this position — never deviate.'},
+      {type:'key',text:'Body planes: Sagittal/Median (L/R), Coronal/Frontal (anterior/posterior), Transverse/Horizontal (superior/inferior). Oblique = any other plane.'},
+      {type:'key',text:'Movements: Flexion/Extension (sagittal plane), Abduction/Adduction (coronal plane), Rotation (transverse). Special: Pronation, Supination, Inversion, Eversion, Protraction, Retraction, Opposition, Circumduction.'},
+      {type:'mnemonic',text:'Synovial joint types — BS CHOP: Ball & socket, Saddle (1st CMC), Condyloid (wrist), Hinge (elbow), Pivot (atlantoaxial), Plane (facet joints).'},
+      {type:'exam',text:'Cartilage types: Hyaline (articular surfaces, no blood supply), Fibrocartilage (discs, menisci — strongest), Elastic (pinna, epiglottis — flexible). Hyaline cannot regenerate after injury → OA.'},
+    ]},
+    // ── 2 ──
+    {id:'upper-limb-muscles',title:'Upper Limb Muscles',searchTerm:'upper limb muscles arm anatomy colorful medical illustration labeled',notes:[
+      {type:'story',text:'Imagine your arm is divided into two rooms separated by a wall: the FRONT room (flexor compartment) bends the elbow, and the BACK room (extensor compartment) straightens it. The front room has three main workers — Biceps, Brachialis, Coracobrachialis — all managed by one boss (musculocutaneous nerve). Think of Brachialis as the strongest labourer (primary flexor), while Biceps doubles as a supinator (like turning a screwdriver clockwise). The back room has Triceps — the only muscle that straightens the elbow — managed by the radial nerve. If the radial nerve is damaged (e.g., sleeping with your arm over the back of a chair = Saturday night palsy), the whole back room stops working → wrist drop.'},
+      {type:'key',text:'Anterior arm (flexor compartment, musculocutaneous nerve C5–C6): Biceps brachii (flexes elbow + SUPINATES forearm), Brachialis (primary elbow flexor), Coracobrachialis (weak flexor/adductor at shoulder).'},
+      {type:'mnemonic',text:'BBC = Biceps, Brachialis, Coracobrachialis — all musculocutaneous nerve. "BBC Makes Muscles."'},
+      {type:'key',text:'Posterior arm (radial nerve C6–C8): Triceps brachii (long, lateral, medial heads) — ONLY extensor of elbow. Anconeus assists extension.'},
+      {type:'key',text:'Forearm flexors (anterior, median + ulnar nerve): Flexor digitorum superficialis, profundus (FDP), flexor carpi radialis, ulnaris, pronator teres, pronator quadratus. FDP lateral half = median; medial half = ulnar nerve.'},
+      {type:'clinical',text:'Wrist drop = radial nerve injury in spiral groove (Saturday night palsy, midshaft humerus fracture). Cannot extend wrist/fingers/thumb. Sensory loss: dorsum of hand/thumb web space.'},
+      {type:'exam',text:'Most powerful elbow flexor = BRACHIALIS (not biceps). Biceps primary role = supination. Testing biceps reflex (C5,C6) vs brachioradialis reflex (C5,C6) vs triceps reflex (C7).'},
+    ]},
+    // ── 3 ──
+    {id:'brachial-plexus',title:'Brachial Plexus',searchTerm:'brachial plexus nerve roots colored diagram detailed medical illustration',notes:[
+      {type:'story',text:'The brachial plexus is like a telephone exchange: 5 spinal roots (C5-T1) come in, get reorganised through trunks → divisions → cords, then emerge as 5 terminal nerves to the arm. The key exam trick: the LATERAL cord gives musculocutaneous + lateral root of median; POSTERIOR cord gives radial + axillary; MEDIAL cord gives ulnar + medial root of median. Injuries at birth cause Erb\'s palsy (C5/6 — \'waiter\'s tip\') or Klumpke\'s (C8/T1 — claw hand). Each terminal nerve has a SPECIFIC territory — learn the nerve, learn its muscles and its skin patch.'},
+      {type:'key',text:'Origin: Ventral rami C5–T1. Structure: Roots → Trunks (upper C5/6, middle C7, lower C8/T1) → Divisions (anterior/posterior each) → Cords (lateral, posterior, medial) → Terminal branches.'},
+      {type:'mnemonic',text:'Randy Travis Drinks Cold Beer = Roots, Trunks, Divisions, Cords, Branches. Lateral cord: Musculocutaneous + lateral median root. Posterior cord: Radial + Axillary. Medial cord: Ulnar + medial median root.'},
+      {type:'key',text:'5 terminal branches: Musculocutaneous (C5–C7), Axillary (C5–C6), Radial (C5–T1), Median (C5–T1), Ulnar (C8–T1).'},
+      {type:'clinical',text:"Erb's palsy (upper trunk C5/C6, shoulder dystocia in neonate): Waiter's tip posture — arm adducted, medially rotated, elbow extended, forearm pronated. Deltoid, biceps, brachialis, supraspinatus affected. Biceps reflex absent."},
+      {type:'clinical',text:"Klumpke's palsy (lower trunk C8/T1, upward traction on arm): Claw hand (intrinsic muscle loss). Horner's syndrome (ptosis, miosis, anhidrosis) if T1 sympathetic fibres involved."},
+      {type:'exam',text:'Median nerve (C5–T1): LOAF muscles in hand — Lumbricals 1&2, Opponens pollicis, Abductor pollicis brevis, Flexor pollicis brevis. Carpal tunnel syndrome = most common entrapment neuropathy. Thenar wasting, Tinel\'s + Phalen\'s signs.'},
+    ]},
+    // ── 4 ──
+    {id:'blood-supply-upper-limb',title:'Blood Supply — Upper Limb',searchTerm:'axillary brachial artery upper limb vessels colored anatomy diagram',notes:[
+      {type:'story',text:'Blood travels down your arm like water through a river system — one main river that keeps changing its name as it passes landmarks. Subclavian artery → crosses 1st rib → becomes Axillary → enters arm → becomes Brachial → splits at elbow → Radial (thumb side) + Ulnar (little finger side). Think of the axillary artery as a tree trunk with exactly 6 branches (1 above, 2 at, 3 below pectoralis minor). These branches create a network around the shoulder joint — important when the main artery is blocked. The brachial artery is where you measure blood pressure because it is easily accessible and at heart level.'},
+      {type:'key',text:'Arterial sequence: Subclavian → Axillary (crosses lateral border of 1st rib) → Brachial (anteromedial arm) → bifurcates at cubital fossa → Radial (lateral) + Ulnar (medial).'},
+      {type:'key',text:'6 Axillary artery branches (1-2-3 around pectoralis minor): Superior thoracic (1 above); Thoracoacromial + Lateral thoracic (2 at); Subscapular + Anterior/Posterior circumflex humeral (3 below).'},
+      {type:'mnemonic',text:'Six axillary branches: "Summon The Ladies — Sexy Abs Please" (Superior thoracic, Thoracoacromial, Lateral thoracic, Subscapular, Anterior circumflex, Posterior circumflex).'},
+      {type:'clinical',text:'Profunda brachii (deep brachial artery) runs with radial nerve in the spiral groove. Midshaft humerus fracture → damages both → wrist drop + ↓lateral arm sensation. Classic exam scenario.'},
+      {type:'exam',text:'Palmar arches: Superficial (mainly ulnar), Deep (mainly radial). Allen\'s test: compress both radial + ulnar → release one → check hand perfusion. Tests patency of arches before radial artery cannulation.'},
+    ]},
+    // ── 5 ──
+    {id:'shoulder-joint',title:'Shoulder Joint',searchTerm:'glenohumeral shoulder joint rotator cuff labeled anatomy diagram',notes:[
+      {type:'story',text:'The shoulder is the MOST MOBILE joint in the body because the \'ball\' (humeral head) is large and the \'socket\' (glenoid) is shallow — like a golf ball on a tee. This gives amazing movement but poor stability. Four rotator cuff muscles (SITS: Supraspinatus, Infraspinatus, Teres minor, Subscapularis) wrap around the joint like a protective cuff — they are the dynamic stabilisers. When you raise your arm: Supraspinatus initiates the first 15°, then Deltoid takes over. Think of supraspinatus as the \'starter motor\' — it begins the movement; deltoid is the \'main engine\' that continues it.'},
+      {type:'key',text:'Glenohumeral joint: Ball and socket, most mobile joint in body but least stable (shallow glenoid). Stability depends on: rotator cuff muscles (dynamic), glenoid labrum + ligaments (static), long head of biceps tendon.'},
+      {type:'key',text:'Rotator cuff (SITS): Supraspinatus (initiates abduction, 0–15°), Infraspinatus (lateral rotation), Teres minor (lateral rotation), Subscapularis (medial rotation). All attach to greater/lesser tubercles of humerus.'},
+      {type:'mnemonic',text:'SITS muscles: "S — abduction Start; I — Infraspinatus rotates laterally; T — Teres minor also laterally; S — Subscapularis medially." Subscapularis is the only one on lesser tubercle.'},
+      {type:'key',text:'Deltoid muscle (axillary nerve, C5/C6): 3 parts — Anterior (flex + medial rotation), Middle (abduction 15–90°), Posterior (extend + lateral rotation). Deltoid + supraspinatus work together for abduction after 15°.'},
+      {type:'clinical',text:'Supraspinatus tendon most commonly torn rotator cuff (tendon passes under coracoacromial arch → impingement). Painful arc 60–120°. Axillary nerve injury (shoulder dislocation) → deltoid paralysis → cannot abduct + loss of lateral shoulder sensation (regimental badge area).'},
+      {type:'exam',text:'Most common shoulder dislocation: Anterior (subcoracoid, 95%) — arm forced into abduction + external rotation. Risks: axillary nerve + anterior circumflex humeral artery injury. Hill-Sachs lesion (posterolateral humeral head) + Bankart lesion (anteroinferior labrum).'},
+    ]},
+    // ── 6 ──
+    {id:'elbow-wrist-joints',title:'Elbow & Wrist Joints',searchTerm:'elbow joint anatomy bones ligaments colored medical illustration labeled',notes:[
+      {type:'key',text:'Elbow = 3 joints in one capsule: Humeroulnar (hinge — flexion/extension), Humeroradial (condyloid — also rotation), Proximal radioulnar (pivot — supination/pronation). Collateral ligaments (UCL medial, RCL lateral) stabilise.'},
+      {type:'key',text:'Carrying angle: Normal valgus angle of elbow = 5–10° men, 10–15° women. Cubitus valgus (↑angle) → tardy ulnar nerve palsy. Cubitus varus (gunstock deformity) = complication of supracondylar fracture.'},
+      {type:'key',text:'Wrist (radiocarpal) joint: Radius + articular disc articulates with proximal row of carpal bones (scaphoid, lunate, triquetrum). Flexion/Extension + Abduction/Adduction. Distal radioulnar joint = supination/pronation.'},
+      {type:'mnemonic',text:'Carpal bones (proximal then distal row, lateral to medial): "Some Lovers Try Positions That They Cannot Handle" — Scaphoid, Lunate, Triquetrum, Pisiform | Trapezium, Trapezoid, Capitate, Hamate.'},
+      {type:'clinical',text:'Scaphoid fracture: Most common carpal bone fracture (fall on outstretched hand). Tenderness in anatomical snuffbox. High risk of avascular necrosis (blood supply enters distally). X-ray may miss early — use MRI. Treat with scaphoid cast.'},
+      {type:'exam',text:'Supracondylar fracture of humerus (most common elbow fracture in children): Anterior interosseous nerve (branch of median) injury → cannot make OK sign (no flexion of thumb IP + index finger DIP). Risk of Volkmann\'s ischaemic contracture.'},
+    ]},
+    // ── 7 ──
+    {id:'hand-anatomy',title:'Hand Anatomy',searchTerm:'hand intrinsic muscles palmar anatomy tendons colorful illustration labeled',notes:[
+      {type:'key',text:'Intrinsic hand muscles: Thenar (Abductor pollicis brevis, Flexor pollicis brevis, Opponens pollicis — all median nerve) + Adductor pollicis (ulnar). Hypothenar (mirror of thenar — ulnar nerve).'},
+      {type:'key',text:'Lumbricals (4): Arise from FDP tendons → extend IP joints while flexing MCPs. Lumbricals 1&2 = median nerve; 3&4 = ulnar nerve. Interossei: Dorsal (DAB — abduct fingers) + Palmar (PAD — adduct) — all ulnar nerve.'},
+      {type:'mnemonic',text:'DAB and PAD: Dorsal interossei ABduct, Palmar interossei ADduct. All interossei + hypothenar + adductor pollicis + medial 2 lumbricals = ULNAR nerve ("ulnar is the intrinsic nerve of the hand").'},
+      {type:'key',text:'Palmar spaces: Thenar space (radial to midpalmar septum), Midpalmar space (ulnar), Parona\'s space (deep to flexor tendons in forearm). Infection spreads along these spaces and can track proximally.'},
+      {type:'clinical',text:'Ulnar claw hand: Lesion of deep branch of ulnar nerve (at hook of hamate — e.g., cyclists) or ulnar nerve at wrist → loss of medial 2 lumbricals + all interossei → clawing of ring + little fingers (MCP hyperextension + IP flexion). Benediction sign with high ulnar lesion.'},
+      {type:'exam',text:'Dupuytren\'s contracture: Fibrosis of palmar fascia → fixed flexion deformity of ring + little fingers (MCP + PIP joints). Associated with: alcoholic liver disease, diabetes, epilepsy (phenytoin), trauma. NOT a nerve lesion — no sensory loss.'},
+    ]},
+    // ── 8 ──
+    {id:'lower-limb-overview',title:'Lower Limb Overview',searchTerm:'lower limb thigh muscles femur anatomy illustration labeled',notes:[
+      {type:'story',text:'The thigh is divided into three compartments like an apartment block with separate entrances: the FRONT apartment (femoral nerve) extends the knee (quadriceps); the BACK apartment (sciatic nerve) bends the knee and extends the hip (hamstrings); the INNER apartment (obturator nerve) brings the leg toward the midline (adductors). The key rule: know which compartment a muscle lives in → you automatically know its nerve supply and its main action. The femoral triangle (in the front of the upper thigh) is where the major vessels and nerve enter the leg — remember NAVY from lateral to medial: Nerve, Artery, Vein, Y-fronts (lymphatics).'},
+      {type:'key',text:'Anterior thigh (femoral nerve L2–L4): Quadriceps femoris (rectus femoris + vastus lateralis, medialis, intermedius) → knee extension. Sartorius (longest muscle) → flexes, abducts, laterally rotates hip + flexes knee.'},
+      {type:'key',text:'Posterior thigh — hamstrings (sciatic nerve L5–S2): Biceps femoris (long + short head), Semitendinosus, Semimembranosus. All flex knee + extend hip EXCEPT short head of BF (crosses knee only).'},
+      {type:'key',text:'Medial thigh (obturator nerve L2–L4): Adductors longus, brevis, magnus (also partly sciatic). Gracilis, pectineus. Hip adduction. Adductor hiatus in adductor magnus = where femoral vessels become popliteal.'},
+      {type:'mnemonic',text:'Hamstrings — "2 Semis + 1 Biceps": Semimembranosus, Semitendinosus (medial), Biceps femoris (lateral). Semi muscles attach to medial tibia; BF to head of fibula.'},
+      {type:'clinical',text:'Femoral nerve injury (e.g., femoral hernia repair, psoas abscess): Loss of knee extension (quadriceps) + hip flexion. Loss of sensation anterior thigh + medial leg (saphenous nerve). Absent knee jerk (L3,L4).'},
+      {type:'exam',text:'Femoral triangle: Inguinal ligament (base, superiorly), Sartorius (lateral border), Adductor longus (medial). Contents (NAVY from lateral to medial): Nerve (femoral), Artery (femoral), Vein (femoral), Y-fronts (lymphatics). Femoral hernia medial to vein.'},
+    ]},
+    // ── 9 ──
+    {id:'hip-joint',title:'Hip Joint',searchTerm:'hip joint femoral head acetabulum ligaments anatomy diagram',notes:[
+      {type:'story',text:'The hip is like the shoulder\'s more sensible cousin — the ball fits deep into the socket (like a ball inside a bowl, not just on top of it). This makes it more stable but less mobile than the shoulder. The femoral head\'s blood supply enters through tiny vessels running along the neck — which is why a fracture through the neck (not the wider intertrochanteric area) can cut these vessels and the femoral head literally dies (avascular necrosis). This is the key clinical concept — intracapsular fractures kill blood supply; extracapsular don\'t.'},
+      {type:'key',text:'Ball and socket joint: Head of femur (2/3 sphere) fits into acetabulum (deepened by fibrocartilaginous labrum). More stable than shoulder due to deeper socket + stronger ligaments.'},
+      {type:'key',text:'3 extracapsular ligaments (all twist anteriorly when standing → stabilise in extension without muscle activity — "screw-home mechanism"): Iliofemoral (Y-ligament of Bigelow — strongest, resists hyperextension), Pubofemoral (resists abduction/extension), Ischiofemoral (posterior — resists medial rotation).'},
+      {type:'key',text:'Blood supply to femoral head: Mainly medial + lateral circumflex femoral arteries (branches of profunda femoris) via retinacular vessels in joint capsule. Also ligamentum teres artery (small — obturator branch).'},
+      {type:'clinical',text:'Intracapsular neck of femur fracture (elderly, osteoporotic): Disrupts retinacular vessels → avascular necrosis (AVN) of femoral head + non-union. Treat with hemiarthroplasty. Extracapsular (intertrochanteric) fracture: blood supply intact → dynamic hip screw.'},
+      {type:'exam',text:'Trendelenburg sign: Weakness of hip abductors (gluteus medius + minimus, superior gluteal nerve L4–S1). When standing on affected limb → pelvis drops on opposite side. Causes: superior gluteal nerve injury (incorrectly placed IM injection in gluteal region), hip OA.'},
+    ]},
+    // ── 10 ──
+    {id:'knee-ankle-foot',title:'Knee, Ankle & Foot',searchTerm:'knee joint ligaments meniscus ankle anatomy',notes:[
+      {type:'key',text:'Knee joint: Largest + most complex synovial joint. Medial + lateral condyles of femur on tibial plateaus + patella. Stabilised by: MCL (tibial collateral), LCL (fibular), ACL (prevents anterior tibia sliding), PCL (prevents posterior), medial + lateral menisci (fibrocartilage shock absorbers).'},
+      {type:'mnemonic',text:'ACL injury: "ACL prevents Anterior draw." PCL prevents posterior. O\'Donoghue\'s unhappy triad (sports injury — valgus + external rotation): ACL + MCL + medial meniscus tear. Common in football.'},
+      {type:'key',text:'Ankle (talocrural) joint: Tibia + fibula (mortise) + talus. HINGE joint — plantarflexion/dorsiflexion. Lateral ligaments (anterior talofibular, calcaneofibular, posterior talofibular) more commonly sprained. Deltoid ligament (medial) = very strong, rarely torn.'},
+      {type:'key',text:'Foot arches: Medial longitudinal arch (talus keystone, supported by spring ligament + tibialis posterior + FHL) — highest arch. Lateral longitudinal arch (calcaneus-cuboid-5th MT). Transverse arch (at midfoot — cuneiform + cuboid).'},
+      {type:'clinical',text:'Common peroneal nerve (fibular nerve) — wraps around neck of fibula → most easily injured lower limb nerve (tight cast, fibula neck fracture, prolonged squatting). Foot drop + loss of dorsiflexion + eversion + dorsum foot sensation.'},
+      {type:'exam',text:'Lachman test (ACL): Flex knee 20–30° → anterior draw on tibia — soft endpoint = positive. More sensitive than anterior draw test (90°). McMurray test (meniscus): extend knee from flexion with valgus + external rotation (medial meniscus) or varus + internal rotation (lateral).'},
+    ]},
+    // ── 11 ──
+    {id:'vertebral-column',title:'Vertebral Column & Spine',searchTerm:'vertebral column spine anatomy vertebrae intervertebral disc illustration',notes:[
+      {type:'story',text:'The spine is your body\'s central pillar — 33 vertebrae stacked like a tower of blocks, with shock-absorbing discs (like jelly donuts) between them. Each vertebra has a body (the solid block that bears weight) and a neural arch behind it (which protects the spinal cord). The disc\'s jelly centre (nucleus pulposus) can squeeze out through a weakened outer ring (annulus fibrosus), usually backwards and sideways, pressing on spinal nerve roots — this is a \'slipped disc\'. The L4/L5 and L5/S1 levels are most commonly affected because they bear the most load and have the most movement.'},
+      {type:'key',text:'33 vertebrae: 7 Cervical + 12 Thoracic + 5 Lumbar + 5 Sacral (fused → sacrum) + 4 Coccygeal (fused). 26 bones in adult (sacrum counts as 1, coccyx as 1).'},
+      {type:'key',text:'Spinal curvatures: Primary (kyphotic at birth): Thoracic + Sacral. Secondary (develop with posture): Cervical (with head lifting) + Lumbar (with standing). Scoliosis = abnormal lateral curvature.'},
+      {type:'key',text:'Typical vertebra: Body (weight-bearing, anterior) + Neural arch (pedicles + laminae) + Spinous + Transverse processes + Superior/Inferior articular processes (facet joints). Vertebral foramen houses spinal cord.'},
+      {type:'key',text:'Intervertebral disc: Nucleus pulposus (gelatinous centre, notochord remnant, hydrophilic — taller in morning) + Annulus fibrosus (type I collagen rings, outer third innervated → discogenic pain). L4/L5 and L5/S1 most common disc herniation sites.'},
+      {type:'clinical',text:'Disc herniation: Nucleus pulposus herniates posterolateral (annulus thinnest here + PLL narrow). L4/L5 disc → compresses L5 root (dorsiflexion weakness, lateral foot/big toe sensory loss). L5/S1 disc → S1 root (plantarflexion weakness, lateral calf/foot sensory loss, absent ankle jerk).'},
+      {type:'exam',text:'Spinal cord ends: Adult = L1/L2 (conus medullaris). At birth = L3. Below conus = cauda equina (lumbar + sacral nerve roots in CSF). Lumbar puncture at L3/L4 or L4/L5 (below cord, safe). Dural sac ends at S2.'},
+    ]},
+    // ── 12 ──
+    {id:'spinal-cord',title:'Spinal Cord & Tracts',searchTerm:'spinal cord cross section grey white matter tracts anatomy diagram',notes:[
+      {type:'story',text:'The spinal cord is like a motorway with two lanes going in opposite directions. The \'sensory lane\' (dorsal columns + spinothalamic tract) carries messages FROM the body TO the brain. The \'motor lane\' (corticospinal tract) carries commands FROM the brain TO the muscles. The key rule: different sensations travel in different lanes — fine touch and proprioception (dorsal columns) stay on the SAME side until the medulla; pain and temperature (spinothalamic) cross to the OTHER side within 1-2 spinal segments of entry. This explains why some spinal injuries cause strange patterns where pain is lost on one side but touch is lost on the other.'},
+      {type:'key',text:'Spinal cord organisation: Butterfly-shaped grey matter (central) surrounded by white matter (tracts). Grey: dorsal horn (sensory), ventral horn (motor LMN), lateral horn (T1–L2 = sympathetic; S2–S4 = parasympathetic).'},
+      {type:'key',text:'Ascending sensory tracts: (1) Dorsal columns/Medial lemniscus (vibration, proprioception, fine touch, 2-point discrimination) — IPSILATERAL, decussate in medulla. (2) Spinothalamic tract (pain, temperature, crude touch) — decussates within 1–2 segments of entry, contralateral.'},
+      {type:'key',text:'Descending motor tract: Corticospinal tract (voluntary motor) — decussates in medullary pyramids → lateral corticospinal (90%, crossed) + anterior corticospinal (10%, uncrossed). UMN = above anterior horn; LMN = anterior horn cell + onwards.'},
+      {type:'mnemonic',text:'Dorsal column carries VPCF: Vibration, Proprioception, Conscious Fine touch. Spinothalamic carries PT Crude: Pain, Temperature, Crude touch. Easy to remember: the tracts with the same name as their direction (dorsal = posterior = proprioception).'},
+      {type:'clinical',text:'Brown-Séquard syndrome (hemisection of cord): IPSILATERAL — UMN signs below lesion + dorsal column loss (proprioception, vibration). CONTRALATERAL — spinothalamic loss (pain, temperature) below lesion. Causes: trauma, demyelination, tumour.'},
+      {type:'exam',text:'UMN vs LMN signs: UMN = SPASMS: Spasticity, Plantars extensor (Babinski), Absent superficial reflexes, Sparing of bulk initially, Mild wasting, Sustained clonus. LMN = flaccid paralysis, muscle wasting + fasciculations, hyporeflexia, flexor plantar response.'},
+    ]},
+    // ── 13 ──
+    {id:'brain-overview',title:'Brain Overview',searchTerm:'human brain anatomy lobes cortex colorful labeled illustration',notes:[
+      {type:'story',text:'Think of the brain as a command centre with specialised departments: the Frontal lobe is the CEO (planning, decision-making, personality, voluntary movement); the Parietal lobe is the mapping department (spatial awareness, body position, processing touch); the Temporal lobe is the filing department (memory, language understanding, hearing); the Occipital lobe is the TV screen (vision). Broca\'s area (left frontal) = \'speaking department\' — damage → can\'t speak but understands. Wernicke\'s area (left temporal) = \'understanding department\' — damage → speaks fluently but makes no sense (word salad).'},
+      {type:'key',text:'Brain divisions: Forebrain (Prosencephalon) = Cerebral hemispheres (Telencephalon) + Diencephalon (thalamus, hypothalamus, epithalamus). Midbrain (Mesencephalon). Hindbrain (Rhombencephalon) = Pons + Medulla + Cerebellum.'},
+      {type:'key',text:'Cerebral lobes and primary functions: Frontal (voluntary motor, Broca\'s speech area [L], executive function, personality). Parietal (somatosensory cortex, visuospatial, body schema). Temporal (Wernicke\'s area [L], auditory, memory — hippocampus). Occipital (primary visual cortex).'},
+      {type:'key',text:'Ventricular system: Lateral ventricles (in cerebral hemispheres) → 3rd ventricle (diencephalon, via foramina of Monro) → 4th ventricle (brainstem/cerebellum, via aqueduct of Sylvius) → subarachnoid space (via foramina of Luschka laterally + Magendie medially).'},
+      {type:'clinical',text:"Broca's area (inferior frontal gyrus, L hemisphere): Damage → Broca's (expressive/non-fluent) aphasia: patient understands but cannot produce fluent speech. Frustrated patient. Wernicke's area (posterior superior temporal gyrus, L): Damage → fluent but meaningless speech (word salad). Patient unaware."},
+      {type:'exam',text:'Blood-brain barrier: Tight junctions between cerebral endothelial cells + astrocyte end-feet + pericytes. Keeps out large/polar molecules. Lipid-soluble drugs cross easily (most CNS drugs must be lipophilic). Absent in circumventricular organs (area postrema, OVLT, subfornical organ) → allows CNS to detect blood-borne signals.'},
+    ]},
+    // ── 14 ──
+    {id:'cerebellum-brainstem',title:'Cerebellum & Brainstem',searchTerm:'cerebellum brainstem anatomy pons medulla illustration labeled',notes:[
+      {type:'key',text:'Cerebellum: Coordinates movement, balance, motor learning. Does NOT initiate movement. 3 lobes: Anterior (spinocerebellum, muscle tone + gait), Posterior (neocerebellum, fine voluntary movement), Flocculonodular (vestibulocerebellum, balance, eye movements).'},
+      {type:'key',text:'Cerebellar output via deep nuclei (lateral to medial = best mnemonic: "Don\'t Eat Greasy Food"): Dentate, Emboliform, Globose, Fastigial. Dentate = largest, controls voluntary movement. Output to thalamus (VL nucleus) → motor cortex.'},
+      {type:'key',text:'Brainstem = Midbrain + Pons + Medulla. CN nuclei locations: III, IV (midbrain), V, VI, VII, VIII (pons), IX, X, XI, XII (medulla). Vital centres in medulla: respiratory centre, cardiovascular centre, vomiting centre.'},
+      {type:'clinical',text:'Cerebellar lesions: DASHING signs — Dysdiadochokinesia (cannot do rapid alternating movements), Ataxia (wide-based, staggering gait), Scanning speech (explosive, dysarthric), Hypotonia, Intention tremor (worse approaching target), Nystagmus (toward side of lesion), Gait abnormality. Ipsilateral — cerebellum does NOT cross over.'},
+      {type:'exam',text:'Medullary syndromes: Lateral medullary (Wallenberg) syndrome (posterior inferior cerebellar artery occlusion) — ipsilateral facial pain/temperature loss (CN V nucleus) + ipsilateral Horner\'s, contralateral body pain/temperature loss (spinothalamic), dysphagia, ataxia.'},
+    ]},
+    // ── 15 ──
+    {id:'head-neck-muscles',title:'Head & Neck Muscles',searchTerm:'neck muscles sternocleidomastoid trapezius anatomy illustration',notes:[
+      {type:'key',text:'Sternocleidomastoid (SCM): Origin — sternum + clavicle; Insertion — mastoid process. Nerve: CN XI (accessory) + C2/C3 (pain). Action: ONE side — ipsilateral lateral flexion + contralateral rotation. BOTH sides — neck flexion. Torticollis = unilateral SCM contracture.'},
+      {type:'key',text:'Trapezius: Origin — occipital bone, nuchal ligament, C7–T12 spinous processes; Insertion — clavicle (upper), spine of scapula (lower). Nerve: CN XI (motor) + C3/C4 (sensory). Actions: Upper fibres — elevate scapula + shoulder; Middle — retract; Lower — depress + rotate scapula upward.'},
+      {type:'key',text:'Scalene muscles (anterior, middle, posterior): Between ribs and cervical vertebrae transverse processes. Actions: Elevate first and second ribs (accessory inspiration) + lateral neck flexion. Anterior + middle scalenes form scalene triangle with rib 1 — brachial plexus + subclavian artery pass through.'},
+      {type:'clinical',text:'CN XI (accessory nerve) injury: Spinal accessory nerve runs in posterior triangle → damaged by lymph node biopsy / radical neck dissection. Results: weak SCM (cannot rotate head to opposite side) + trapezius paralysis (shoulder drop, winged scapula inferior angle, cannot shrug).'},
+      {type:'exam',text:'Muscles of mastication (CN V3 — mandibular branch): Masseter (closes jaw), Temporalis (closes + retracts jaw), Medial pterygoid (closes), Lateral pterygoid (opens jaw — only muscle that opens). Test: clench teeth → feel masseter + temporalis contract.'},
+    ]},
+    // ── 16 ──
+    {id:'triangles-neck',title:'Triangles of the Neck',searchTerm:'triangles of the neck carotid triangle anatomy colored diagram',notes:[
+      {type:'key',text:'2 main triangles divided by SCM: Anterior triangle (medial to SCM) and Posterior triangle (lateral to SCM, between SCM and trapezius with clavicle base).'},
+      {type:'key',text:'Anterior triangle subdivisions: Submental (midline, below chin), Submandibular (under mandible), Carotid (between superior belly of omohyoid, posterior belly of digastric, SCM), Muscular (below omohyoid).'},
+      {type:'key',text:'Carotid triangle contents (most important): Common carotid artery → bifurcates into ICA + ECA at level of C3/C4. Carotid body (chemoreceptor, CN IX, IX) + carotid sinus (baroreceptor). Internal jugular vein (IJV). CN X, XII. Ansa cervicalis.'},
+      {type:'key',text:'Posterior triangle contents: Spinal accessory nerve (CN XI) crosses triangle → damage during node biopsy = trapezius paralysis. Subclavian artery (3rd part). Brachial plexus trunks (emerge between scalenes). External jugular vein. Cervical plexus branches.'},
+      {type:'clinical',text:'Carotid endarterectomy: Done for significant ICA stenosis (>70%) to prevent stroke. Carotid sinus hypersensitivity: pressure on carotid sinus → excessive bradycardia + hypotension. During carotid surgery or even tight collar.'},
+      {type:'exam',text:'Thyroid anatomy: Lies in visceral compartment (pretracheal fascia). C-shaped, 2 lateral lobes + isthmus (at 2nd–3rd tracheal rings). Blood supply: Superior thyroid artery (1st branch ECA), Inferior thyroid artery (thyrocervical trunk of subclavian). Venous: Superior/Middle thyroid veins → IJV; Inferior → brachiocephalic vein.'},
+    ]},
+    // ── 17 ──
+    {id:'thyroid-parathyroid',title:'Thyroid & Parathyroid',searchTerm:'thyroid gland anatomy parathyroid neck vessels illustration',notes:[
+      {type:'key',text:'Thyroid gland: Largest endocrine gland. Enclosed in pretracheal fascia. Connected to hyoid by fibrous band (pyramidal lobe present in 50%). Moves on swallowing (attached to larynx/trachea via fascia) — key clinical sign to distinguish thyroid from other neck swellings.'},
+      {type:'key',text:'4 Parathyroid glands (usually): 2 superior (from 4th pharyngeal pouch, more constant position) + 2 inferior (from 3rd pouch, variable position — can be in thymus). Secrete PTH. Blood supply: Inferior thyroid artery (primarily).'},
+      {type:'key',text:'Recurrent laryngeal nerve (RLN): Branch of CN X. Supplies all intrinsic laryngeal muscles EXCEPT cricothyroid (external branch of superior laryngeal nerve). Left RLN loops under arch of aorta — longer course → more vulnerable in thoracic pathology (aortic aneurysm, lung tumour).'},
+      {type:'clinical',text:'RLN injury (thyroid surgery, neck dissection, tumour): Unilateral → hoarse voice (ipsilateral vocal cord paralysis — cord lies paramedian, other cord compensates). Bilateral → stridor, respiratory distress (both cords adducted in paramedian position). Emergency tracheostomy may be needed.'},
+      {type:'exam',text:'Thyroglossal duct cyst: Remnant of thyroglossal duct (path of thyroid descent from foramen cecum at tongue base → neck). Cyst moves upward on tongue protrusion (attached to hyoid bone via duct remnant) — pathognomonic feature. Midline neck swelling. Treatment: Sistrunk\'s operation (excise cyst + middle third of hyoid).'},
+    ]},
+    // ── 18 ──
+    {id:'larynx-pharynx',title:'Larynx & Pharynx',searchTerm:'larynx anatomy cartilages vocal cords pharynx cross section illustration',notes:[
+      {type:'key',text:'Larynx: C3–C6. 9 cartilages — 3 single (thyroid, cricoid, epiglottis) + 3 paired (arytenoid, corniculate, cuneiform). Cricoid = only complete ring of cartilage — at C6 (vertebral level where pharynx becomes oesophagus + larynx becomes trachea).'},
+      {type:'key',text:'Vocal cords: True vocal cords (vocal folds) — vocalis muscle + vocal ligament, covered by stratified squamous epithelium (withstands vibration). Rima glottidis = narrowest part of adult larynx. False cords (vestibular folds) — above, no phonation role.'},
+      {type:'key',text:'Pharynx = 3 parts: Nasopharynx (above soft palate, Eustachian tube opening, adenoids/pharyngeal tonsil), Oropharynx (soft palate to epiglottis, palatine tonsils, posterior 1/3 tongue), Laryngopharynx/Hypopharynx (epiglottis to C6 — becomes oesophagus).'},
+      {type:'clinical',text:'Cricothyrotomy: Emergency airway access. Incise cricothyroid membrane (between thyroid cartilage above + cricoid below). Felt as depression in anterior midline neck below thyroid prominence. Safer than tracheostomy in emergency — no major vessels + easily palpable.'},
+      {type:'exam',text:'Pharyngeal pouches: 1st–6th. Important: 1st → Eustachian tube + middle ear. 2nd → palatine tonsil. 3rd → inferior parathyroids + thymus. 4th → superior parathyroids + ultimobranchial body (parafollicular C cells of thyroid — secrete calcitonin). Zenker\'s diverticulum = false diverticulum at Killian\'s dehiscence (between inferior pharyngeal constrictor and cricopharyngeus).'},
+    ]},
+    // ── 19 ──
+    {id:'orbit-eye',title:'Orbit & Eye',searchTerm:'orbit eye anatomy extraocular muscles optic nerve colored diagram',notes:[
+      {type:'key',text:'Extraocular muscles (6): Superior rectus (CN III — elevates, adducts, intorts), Inferior rectus (CN III — depresses, adducts, extorts), Medial rectus (CN III — adducts only, purest), Lateral rectus (CN VI — abducts only, purest), Superior oblique (CN IV — depresses in adduction, intorts), Inferior oblique (CN III — elevates in adduction, extorts).'},
+      {type:'mnemonic',text:'"LR6SO4 rest 3": Lateral Rectus = CN VI, Superior Oblique = CN IV, all the REST = CN III. Testing CN IV: ask patient to look down and in (adducted) — SO depresses the eye in this position.'},
+      {type:'key',text:'Optic nerve (CN II): Enters orbit through optic canal (with ophthalmic artery). Fibres from nasal retina decussate at optic chiasm; temporal fibres stay ipsilateral. Optic tract → LGN (thalamus) → optic radiation → visual cortex (calcarine fissure, occipital lobe).'},
+      {type:'clinical',text:'Visual field defects: Retina/optic nerve → monocular blindness. Optic chiasm (pituitary tumour) → bitemporal hemianopia (nasal fibres cut). Optic tract → contralateral homonymous hemianopia. Optic radiation (temporal lobe, inferior fibres = "Meyer\'s loop") → contralateral superior quadrantanopia ("pie in the sky").'},
+      {type:'exam',text:'Pupillary light reflex: Light → optic nerve (CN II, afferent) → pretectal nucleus (midbrain) → BOTH Edinger-Westphal nuclei → CN III (efferent) → ciliary ganglion → constrictor pupillae. Both pupils constrict (consensual + direct). Tests CN II + CN III. Relative afferent pupillary defect (RAPD/Marcus Gunn) = swinging flashlight test — afferent defect (CN II/retina lesion).'},
+    ]},
+    // ── 20 ──
+    {id:'ear-anatomy',title:'Ear Anatomy',searchTerm:'ear anatomy cochlea ossicles inner middle outer ear colored illustration',notes:[
+      {type:'key',text:'External ear: Pinna (auricle) + External auditory meatus (EAM). EAM is S-shaped (straighten in adult by pulling pinna up+back; child — down+back). Tympanic membrane = boundary with middle ear.'},
+      {type:'key',text:'Middle ear (tympanic cavity): 3 ossicles: Malleus (attached to TM) → Incus → Stapes (footplate in oval window). Amplify sound ~20×. Tensor tympani (CN V3) + Stapedius (CN VII, smallest muscle in body) dampen loud sounds.'},
+      {type:'key',text:'Inner ear: Bony labyrinth (cochlea + vestibule + semicircular canals) contains membranous labyrinth filled with endolymph. Cochlea (hearing — organ of Corti, hair cells). Vestibule (utricle + saccule — linear acceleration, maculae). Semicircular canals (rotational acceleration, cristae ampullaris).'},
+      {type:'clinical',text:'Otitis media (middle ear infection): Eustachian tube connects middle ear to nasopharynx → bacteria ascend from throat. Complications: perforated TM (conductive hearing loss), mastoiditis (infection of mastoid air cells), facial nerve palsy (CN VII runs through middle ear), intracranial spread (meningitis, brain abscess).'},
+      {type:'exam',text:'Hearing loss types: Conductive (outer + middle ear problem — ↓air conduction, normal bone conduction). Sensorineural (cochlea + CN VIII — both air + bone conduction reduced). Weber test: tuning fork on forehead — lateralises to GOOD ear in sensorineural, BAD ear in conductive. Rinne: BC>AC = conductive loss (abnormal result).'},
+    ]},
+    // ── 21 ──
+    {id:'thoracic-wall',title:'Thoracic Wall & Diaphragm',searchTerm:'thoracic wall ribs intercostal muscles diaphragm anatomy illustration',notes:[
+      {type:'key',text:'Ribs 1–7 = true ribs (attach directly to sternum via costal cartilage). 8–10 = false ribs (attach via common costal cartilage). 11–12 = floating ribs (no anterior attachment). Rib numbering: count from sternal angle (T4/T5 disc level, 2nd rib).'},
+      {type:'key',text:'Intercostal space: 3 muscle layers (external, internal, innermost intercostal) + intercostal neurovascular bundle runs in costal groove at INFERIOR border of rib — mnemonic VAN from above (Vein, Artery, Nerve). Insert needle/drain ABOVE upper border of rib below to avoid neurovascular bundle.'},
+      {type:'key',text:'Diaphragm: Dome-shaped, separates thorax from abdomen. Main muscle of inspiration (80% of quiet respiration). Openings: T8 = IVC (caval foramen), T10 = Oesophagus + vagus nerves, T12 = Aorta + thoracic duct + azygos vein. Mnemonic: "I 8 (ate) 10 eggs at 12."'},
+      {type:'clinical',text:'Referred diaphragmatic pain to shoulder tip (C4 dermatome) — phrenic nerve (C3,4,5 — "C3,4,5 keeps the diaphragm alive"). Sub-diaphragmatic irritation (blood, pus, ruptured viscus) → referred to shoulder tip. Kehr\'s sign (left shoulder pain from splenic rupture haemoperitoneum).'},
+      {type:'exam',text:'Chest drain insertion: 5th/6th ICS, mid-axillary line (safe triangle — anterior border of latissimus dorsi, lateral border pectoralis major, above 5th ICS). Long thoracic nerve (serratus anterior) at risk in posterior approach. Always use ABOVE rib to avoid neurovascular bundle.'},
+    ]},
+    // ── 22 ──
+    {id:'mediastinum',title:'Mediastinum',searchTerm:'mediastinum anatomy heart great vessels trachea cross section illustration',notes:[
+      {type:'key',text:'Mediastinum = space between two pleural sacs. Divided by sternal angle (T4/T5) into Superior and Inferior (anterior + middle + posterior).'},
+      {type:'key',text:'Superior mediastinum contents: Trachea, oesophagus, arch of aorta (and its 3 branches), SVC, thymus, thoracic duct, phrenic + vagus nerves, left RLN under arch.'},
+      {type:'key',text:'Middle mediastinum: Heart + pericardium, ascending aorta, main pulmonary artery/veins, SVC (lower), tracheal bifurcation + main bronchi. Most important compartment clinically.'},
+      {type:'key',text:'Posterior mediastinum: Descending thoracic aorta, oesophagus (below tracheal bifurcation), azygos + hemiazygos veins, thoracic duct, sympathetic trunks, thoracic splanchnic nerves.'},
+      {type:'clinical',text:'Superior vena cava (SVC) syndrome: Obstruction of SVC (lung cancer, lymphoma, thrombosis). Features: facial/upper limb/neck engorgement (non-pulsatile), headache, cough, dyspnoea — all worse bending forward. Urgent treatment (stent, radiotherapy, chemotherapy depending on cause).'},
+      {type:'exam',text:'Pericardium: Fibrous pericardium (outer, strong) + serous pericardium (parietal + visceral layers). Pericardial effusion >200 mL → cardiac tamponade: Beck\'s triad — hypotension, distended neck veins (JVP), muffled heart sounds. Pulsus paradoxus (SBP drops >10 mmHg on inspiration). Emergency pericardiocentesis.'},
+    ]},
+    // ── 23 ──
+    {id:'pelvis-perineum',title:'Pelvis & Perineum',searchTerm:'pelvis anatomy pelvic floor perineum colored illustration labeled',notes:[
+      {type:'key',text:'Pelvic types: Gynaecoid (round, widest in transverse — most common in females, favourable for childbirth), Android (heart-shaped, narrow — common in males, unfavourable), Anthropoid (oval AP), Platypelloid (transversely wide, AP narrow — flat).'},
+      {type:'key',text:'Pelvic floor (levator ani): Puborectalis (forms anorectal sling — maintains faecal continence), Pubococcygeus, Iliococcygeus. Plus coccygeus. Supplied by nerve to levator ani (S3,S4) + perineal branch of pudendal nerve.'},
+      {type:'key',text:'Perineum = diamond-shaped region between thighs, below pelvic floor. Divided into anterior urogenital triangle + posterior anal triangle by transverse perineal line. Pudendal nerve (S2–S4) main nerve + pudendal artery = main blood supply.'},
+      {type:'clinical',text:'Pudendal nerve block: Pudendal nerve exits greater sciatic foramen → curves around ischial spine → enters lesser sciatic foramen → perineum. Blocked at ischial spine (transvaginal approach or transperineal) for perineal analgesia during childbirth.'},
+      {type:'exam',text:'Ischiorectal (ischioanal) fossa: Fat-filled space lateral to anal canal. Allows anal canal to expand during defaecation. Site of perianal abscess (ischiorectal abscess) — may track to contralateral side (horseshoe abscess) or superiorly (supralevator abscess). Pudendal canal (Alcock\'s canal) = lateral wall of fossa.'},
+    ]},
+    // ── 24 ──
+    {id:'male-reproductive-anatomy',title:'Male Reproductive Anatomy',searchTerm:'male reproductive system testis epididymis prostate anatomy diagram',notes:[
+      {type:'key',text:'Testis: Covered by tunica albuginea. Blood supply: Testicular artery (from abdominal aorta at L2 — embryological origin). Venous drainage: Right testicular vein → IVC; Left testicular vein → LEFT renal vein (at right angle → ↑hydrostatic pressure → left-sided varicocele more common).'},
+      {type:'key',text:'Vas deferens (ductus deferens): Continuation of epididymis tail → passes in inguinal canal → enters pelvis → joins seminal vesicle duct → ejaculatory duct → enters urethra at verumontanum. Vasectomy done in scrotum (easily palpated as thick cord).'},
+      {type:'key',text:'Prostate gland: Surrounds proximal urethra. Zones: Peripheral (70%, where prostate cancer arises), Central (25%), Transition (5%, where BPH arises). Blood supply: Inferior vesical + middle rectal arteries (from IIA). Can be palpated per rectum (lies anterior to rectum).'},
+      {type:'clinical',text:'Left-sided varicocele (dilation of pampiniform plexus veins): Most common cause of male subfertility. Left-sided due to 90° angle of left testicular vein draining into left renal vein. "Bag of worms" — more prominent on standing, disappears lying. Right-sided or non-reducible = urgent: rule out IVC compression (renal cell carcinoma).'},
+      {type:'exam',text:'Inguinal canal: Contains spermatic cord (male) or round ligament of uterus (female). Deep inguinal ring (lateral to inferior epigastric artery) → passes through canal → Superficial ring (in external oblique aponeurosis, above and medial to pubic tubercle). Indirect inguinal hernia: through deep ring lateral to inferior epigastric artery. Direct: through Hesselbach\'s triangle (medial to inferior epigastric).'},
+    ]},
+    // ── 25 ──
+    {id:'female-reproductive-anatomy',title:'Female Reproductive Anatomy',searchTerm:'female reproductive system uterus ovary fallopian tube anatomy diagram',notes:[
+      {type:'key',text:'Uterus: Anteverted + anteflexed (normal position). 3 layers: Perimetrium (peritoneal covering), Myometrium (smooth muscle), Endometrium (glandular mucosa — sheds in menstruation). Pouch of Douglas (rectouterine pouch) = lowest point of peritoneal cavity in females.'},
+      {type:'key',text:'Ligaments of uterus: Round ligament (to labium majus via inguinal canal, maintains anteversion), Broad ligament (double peritoneal fold, contains uterine tube, ovarian + round ligaments, uterine vessels + ureter), Cardinal/Mackenrodt\'s ligament (cervix to pelvic wall — PRIMARY support against prolapse), Uterosacral ligament.'},
+      {type:'key',text:'Fallopian tube (uterine tube): 10 cm, 4 parts: Intramural (in uterine wall), Isthmus (narrowest — tubal ligation done here), Ampulla (widest + longest — site of fertilisation), Infundibulum (with fimbriae — "catches" ovum). Supplied by uterine + ovarian arteries.'},
+      {type:'clinical',text:'Ectopic pregnancy (95% in fallopian tube, usually ampullary): Fertilised ovum implants outside uterus. Presents with amenorrhoea + lower abdominal pain + vaginal bleeding + haemodynamic instability. Rupture → haemoperitoneum → shoulder-tip pain (diaphragmatic irritation). Serum βhCG raised. Emergency surgery (salpingectomy) or methotrexate (unruptured).'},
+      {type:'exam',text:'Ureteric injury in gynaecological surgery: Ureter lies close to uterine artery in broad ligament (2 cm lateral to cervix) — "water under the bridge" (ureter = water, uterine artery = bridge). Most vulnerable at: (1) pelvic brim (ovarian vessels), (2) broad ligament near cervix (uterine artery ligation). Always identify ureter before clamping.'},
+    ]},
+    // ── 26 ──
+    {id:'kidney-ureter-anatomy',title:'Kidney & Ureter Anatomy',searchTerm:'kidney anatomy nephron renal structure cross section illustration',notes:[
+      {type:'key',text:'Kidneys: Retroperitoneal, T12–L3. Right kidney lower than left (liver pushes it down). Left kidney at higher risk of trauma. Renal hilum (medial border): Vein anterior, Artery middle, pelvis/Ureter posterior — mnemonic VAP or "VAPour."'},
+      {type:'key',text:'Renal fascia (Gerota\'s fascia) surrounds kidney + perirenal fat. Three coats from inside out: Fibrous capsule, Perirenal fat, Renal fascia, Pararenal fat. Nephrons = functional units (~1 million/kidney). Cortex (glomeruli, convoluted tubules) + Medulla (loops of Henle, collecting ducts, renal pyramids).'},
+      {type:'key',text:'Ureter: 25 cm, 3 parts. 3 sites of physiological narrowing (where stones get stuck): Pelviureteric junction (PUJ), Pelvic brim (where ureter crosses over iliac vessels), Vesicoureteric junction (VUJ — narrowest, most common site for stone impaction).'},
+      {type:'clinical',text:'Ureteric colic (renal stone): Severe loin-to-groin pain, colicky (comes and goes). Haematuria (micro or macro). Nausea + vomiting. Patient cannot keep still (unlike peritonitis patient who lies still). CT KUB = investigation of choice (non-contrast). Most stones <5 mm pass spontaneously. >10 mm = unlikely to pass → lithotripsy or ureteroscopy.'},
+      {type:'exam',text:'Adrenal (suprarenal) glands: Sit in Gerota\'s fascia ABOVE each kidney (not attached, so mobile kidney does not drag them). Right adrenal = pyramidal, right next to IVC (difficult to expose in surgery). Left adrenal = crescentic. Cortex (GFR: Glomerulosa→Aldosterone, Fasciculata→Cortisol, Reticularis→Androgens). Medulla → adrenaline (80%) + noradrenaline (20%).'},
+    ]},
+    // ── 27 ──
+    {id:'embryology-basics',title:'Embryology Basics',searchTerm:'human embryo development week by week stages illustration colorful',notes:[
+      {type:'key',text:'Timeline: Fertilisation (day 0, ampulla of uterine tube) → Zygote → Cleavage → Morula (day 3) → Blastocyst (day 5) → Implantation (day 6–10, posterior wall of uterus) → Bilaminar disc (week 2) → Trilaminar disc/Gastrulation (week 3) → Neurulation (week 3–4) → Organogenesis (weeks 4–8 = critical period).'},
+      {type:'key',text:'3 primary germ layers from gastrulation (week 3): Ectoderm → skin, nervous system, eye lens, inner ear. Mesoderm → muscle, bone, cardiovascular, urogenital, spleen. Endoderm → GI tract epithelium, respiratory tract, liver, pancreas, thyroid.'},
+      {type:'key',text:'Neural tube development: Neural plate → neural folds → neural tube (closes weeks 3–4). Anterior neuropore closes day 25, posterior day 27. Neural crest cells migrate from neural folds → form: peripheral nervous system, melanocytes, adrenal medulla, craniofacial cartilage/bone, cardiac septa.'},
+      {type:'clinical',text:'Neural tube defects (NTDs): Failure of neural tube closure. Spina bifida (posterior neuropore): ranges from spina bifida occulta (minor, skin-covered) → meningocele (meninges herniate) → myelomeningocele (cord + meninges herniate, most severe). Anencephaly (anterior neuropore). Caused by folic acid deficiency — supplement periconceptionally (400 mcg/day).'},
+      {type:'exam',text:'Fetal circulation vs adult: Fetal shortcuts (bypass pulmonary circulation — lungs collapsed): (1) Foramen ovale (RA → LA, bypasses lung). (2) Ductus arteriosus (pulmonary artery → aorta). (3) Ductus venosus (umbilical vein → IVC, bypasses liver). All close at birth with first breath. Patent ductus arteriosus (PDA): continuous machine-like murmur; close with indomethacin (PG synthesis inhibitor) or surgery.'},
+    ]},
+    // ── 28 ──
+    {id:'developmental-anatomy',title:'Developmental Anatomy & Congenital Anomalies',searchTerm:'embryo fetus development congenital anomaly illustration medical',notes:[
+      {type:'key',text:'GI development: Midgut herniates into umbilical cord physiologically (week 6–10) → rotates 270° anticlockwise → returns to abdomen (week 10). Failure of return → omphalocele (hernia into cord base, covered by peritoneum). Gastroschisis = lateral defect (usually right of umbilicus, no sac — bowel exposed directly).'},
+      {type:'key',text:'Omphalocele vs Gastroschisis: Omphalocele (exomphalos) — midline, sac present (amnion + peritoneum), associated with syndromes (Beckwith-Wiedemann, cardiac, chromosomal anomalies in 50–70%). Gastroschisis — lateral, no sac, usually isolated, not syndrome-associated, bowel appears "angry/matted" from amniotic fluid exposure.'},
+      {type:'key',text:'Cleft lip + palate: Most common craniofacial anomaly. Failure of fusion of maxillary processes + medial nasal processes. Lip = 5–6 weeks. Palate = 6–12 weeks. May be unilateral or bilateral. Associated with Pierre Robin sequence (micrognathia + cleft palate + glossoptosis → airway obstruction).'},
+      {type:'clinical',text:'Hirschsprung disease: Failure of neural crest cell migration to distal colon → aganglionic segment → no peristalsis → functional obstruction. Presents as neonatal failure to pass meconium. Dilated colon proximal + narrow/normal calibre aganglionic distal segment on barium enema. Rectal biopsy (absent ganglion cells) confirms.'},
+      {type:'exam',text:'Teratogen timing: Most vulnerable period = 3rd–8th week (organogenesis). Before week 3 = "all or nothing" effect (implantation failure or normal development). After week 8 = growth retardation + CNS effects (CNS develops throughout). Key teratogens: Thalidomide (limb reduction, weeks 4–5), Warfarin (weeks 6–9 → nasal hypoplasia, stippled epiphyses), Valproate (NTDs), Lithium (Ebstein cardiac anomaly), Rubella (heart, eye, ear — classic triad).'},
+    ]},
+    // ── 29 ──
+    {id:'skull-osteology',title:'Skull & Osteology',searchTerm:'skull anatomy bones cranial sutures fontanelle labeled illustration',notes:[
+      {type:'key',text:'Cranial vault (calvaria): Frontal + 2 Parietal + Occipital + parts of temporal + sphenoid. Sutures: Coronal (frontal-parietal), Sagittal (between parietals), Lambdoid (parietal-occipital), Squamous (parietal-temporal). Pterion = junction of frontal, parietal, temporal, sphenoid = thinnest part of skull → middle meningeal artery extradural haematoma risk.'},
+      {type:'key',text:'Fontanelles: Anterior (bregma — closes 18 months, diamond-shaped). Posterior (lambda — closes 2–3 months, triangular). Bulging = ↑ICP. Sunken = dehydration. Open sutures on X-ray in infant = normal. "Beaten silver" pattern of sutures = chronic ↑ICP.'},
+      {type:'key',text:'Long bone structure: Epiphysis (ends, secondary ossification centre) + Physis (growth plate, most vulnerable) + Metaphysis (flared zone below growth plate, most vascular → site of haematogenous osteomyelitis in children) + Diaphysis (shaft, compact bone around medullary cavity).'},
+      {type:'clinical',text:'Extradural haematoma: Temporal bone fracture → middle meningeal artery tear → blood collects between dura + skull (biconvex/lenticular on CT). Classic lucid interval (brief LOC → recovery → secondary deterioration as haematoma enlarges). Neurosurgical emergency — burr hole evacuation.'},
+      {type:'exam',text:'Bone types: Compact (cortical) bone — osteons/Haversian systems. Cancellous (trabecular/spongy) — irregular trabeculae, bone marrow between. Woven bone = immature, weak (fracture callus, Paget\'s, newborn). Lamellar bone = mature, organised, strong. Osteoblasts form bone (alkaline phosphatase marker). Osteoclasts resorb (TRAP marker). Osteocytes = mature, maintain bone.'},
+    ]},
+    // ── 30 ──
+    {id:'lymphatics-spleen',title:'Lymphatics & Spleen',searchTerm:'lymphatic system spleen anatomy thoracic duct illustration labeled',notes:[
+      {type:'key',text:'Lymphatic drainage principles: Lymph flows from superficial → deep → lymph nodes → lymph trunks → lymphatic ducts. Right lymphatic duct (drains right arm + right head/neck + right chest) + Thoracic duct (drains EVERYTHING else, largest lymphatic vessel, 45 cm, opens at left subclavian-jugular junction).'},
+      {type:'key',text:'Thoracic duct: Begins at cisterna chyli (L1/L2, receives intestinal + lumbar trunks) → ascends in posterior mediastinum (between aorta + azygos) → crosses to left side at T4/T5 → drains into angle of left subclavian + internal jugular veins.'},
+      {type:'key',text:'Spleen: Largest lymphoid organ. Functions: Filtration (removes old RBCs, pathogens, antibody-coated cells), Immune response (marginal zone B cells, T cells), Haematopoiesis (fetal life only, extramedullary in disease). NOT essential for life, but asplenia → ↑risk of encapsulated bacteria (Streptococcus pneumoniae, Haemophilus influenzae, Neisseria meningitidis — SHiNE).'},
+      {type:'clinical',text:'Post-splenectomy sepsis (overwhelming post-splenectomy infection, OPSI): Life-threatening. Most commonly S. pneumoniae. Vaccinate BEFORE splenectomy (pneumococcal, Hib, meningococcal C) + lifelong penicillin prophylaxis + medical alert bracelet. Any febrile illness treated as emergency.'},
+      {type:'exam',text:'Lymph node groups: Cervical (head/neck + upper respiratory tract drainage). Axillary (5 groups — drains upper limb + breast + chest wall). Inguinal (superficial = leg/perineum/buttock/lower anterior abdominal wall; deep = deep lower limb structures). Coeliac + mesenteric = abdominal viscera. All filter lymph, present antigen, produce lymphocytes.'},
+    ]},
+    // ── 31 ──
+    {id:'meninges-csf',title:'Meninges & CSF',searchTerm:'meninges dura arachnoid pia mater CSF ventricles brain anatomy illustration',notes:[
+      {type:'key',text:'3 meningeal layers (outside to inside): Dura mater (thick, fibrous, 2 layers in brain — periosteal + meningeal; 1 layer in spinal cord), Arachnoid mater (avascular, held against dura by CSF pressure — subdural space is potential space), Pia mater (closely adherent to brain surface — true subarachnoid space between arachnoid + pia, filled with CSF).'},
+      {type:'key',text:'CSF production + circulation: Choroid plexus (lateral ventricles mainly, also 3rd + 4th) → 4th ventricle → subarachnoid space (via foramina of Luschka + Magendie) → absorbed by arachnoid villi/granulations into dural venous sinuses (mainly superior sagittal sinus).'},
+      {type:'key',text:'Normal CSF values: Pressure 70–180 mmH₂O (opening). Clear/colourless. Protein 15–45 mg/dL. Glucose >60% of serum glucose (normally). Cell count <5 WBCs/mm³ (all lymphocytes). Xanthochromia = yellow discolouration from haemoglobin breakdown (subarachnoid haemorrhage — persists 12h–2 weeks after bleed).'},
+      {type:'clinical',text:'Meningitis CSF findings: Bacterial — turbid, ↑↑neutrophils, ↑protein, ↓↓glucose (bacteria consume). Viral — clear, ↑lymphocytes, mild ↑protein, normal glucose. TB — fibrin web, ↑↑lymphocytes, ↑↑protein, ↓↓glucose (very low), AFB on Ziehl-Neelsen stain.'},
+      {type:'exam',text:'Subdural haematoma: Bridging veins (cross subdural space from cortex to dural sinuses) rupture → crescent-shaped haematoma on CT. Acute (<3 days, high density on CT, trauma), Subacute (3 days–3 weeks, iso-dense), Chronic (>3 weeks, hypodense — elderly, alcoholics, on anticoagulants). Extradural = biconvex, arterial (middle meningeal). Subarachnoid = follows sulci, "star-shaped", worse headache of life (berry aneurysm rupture).'},
+    ]},
+    // ── 32 ──
+    {id:'autonomic-innervation',title:'Autonomic Innervation',searchTerm:'autonomic nervous system sympathetic parasympathetic diagram colored',notes:[
+      {type:'story',text:'The autonomic nervous system is your body\'s automatic pilot — it runs organs without you thinking about it. Two divisions with OPPOSITE effects: Sympathetic (fight-or-flight — imagine a lion is chasing you: heart races, pupils dilate, blood diverted to muscles, digestion stops, sweat pours). Parasympathetic (rest-and-digest — lying on the sofa after a meal: heart slows, digestion active, pupils small). Sympathetic uses noradrenaline on target organs (except sweat glands — ACh). Both use ACh at the ganglion. Think of the autonomic nervous system as a seesaw: when sympathetic is up, parasympathetic is down — they constantly balance each other.'},
+      {type:'key',text:'Sympathetic: Thoracolumbar outflow (T1–L2). Short preganglionic (in lateral horn) → paravertebral ganglia (sympathetic chain) → long postganglionic fibres. Preganglionic transmitter: ACh (nicotinic). Postganglionic: Noradrenaline (most organs) or ACh (sweat glands + chromaffin cells).'},
+      {type:'key',text:'Parasympathetic: Craniosacral outflow (CN III, VII, IX, X + S2–S4). Long preganglionic → ganglion NEAR or IN target organ → short postganglionic. BOTH pre + post = ACh (muscarinic receptor on target). CN X (vagus) supplies thorax + abdomen to splenic flexure.'},
+      {type:'key',text:'Effects on organs: Heart — sympathetic ↑HR + ↑contractility (β1); parasympathetic ↓HR (M2). Eye — sympathetic: mydriasis (dilator pupillae), lid elevation (Müller\'s muscle), vasoconstriction; parasympathetic: miosis (sphincter pupillae), accommodation (ciliary muscle). GI — sympathetic ↓motility + secretion, ↑sphincter tone; parasympathetic ↑all.'},
+      {type:'clinical',text:'Horner\'s syndrome: Interruption of sympathetic chain to eye at any level. 3 features: Ptosis (partial — Müller\'s muscle), Miosis (unopposed sphincter pupillae), Anhidrosis (ipsilateral face). Enophthalmos (apparent). Causes by level: Central (stroke, MS, syringomyelia), Preganglionic (Pancoast tumour, aortic dissection, cervical rib), Postganglionic (carotid artery dissection, cluster headache).'},
+      {type:'exam',text:'Sympathomimetics: α1 agonists → vasoconstriction (phenylephrine, noradrenaline). β1 agonists → ↑HR + ↑contractility (dobutamine). β2 agonists → bronchodilation (salbutamol). β blockers → ↓HR, ↓BP, ↓renin. Parasympathomimetics (muscarinic): pilocarpine (miosis in glaucoma). Anticholinergics (atropine): ↑HR, ↓secretions, mydriasis — "hot as a hare, dry as a bone, blind as a bat, red as a beet, mad as a hatter."'},
+    ]},
+    // ── 33 ──
+    {id:'skin-appendages',title:'Skin & Appendages',searchTerm:'skin layers epidermis dermis histology colored cross section diagram',notes:[
+      {type:'key',text:'Epidermis layers (from base to surface — mnemonic: "Californians Like Girls in Scanty Bikinis Constantly"): Stratum Basale (stem cells, melanocytes, Merkel cells), Spinosum (Langerhans cells, desmosomes), Granulosum (keratohyalin granules), Lucidum (only thick skin — palms + soles), Corneum (dead keratinocytes — protective barrier).'},
+      {type:'key',text:'Dermis: Papillary dermis (superficial, loose CT, capillaries, Meissner corpuscles — fine touch) + Reticular dermis (deep, dense irregular CT, Pacinian corpuscles — vibration/pressure). Contains: collagen (type I mainly), elastin, fibroblasts, mast cells, dermal papillae.'},
+      {type:'key',text:'Skin appendages: Hair follicles (in dermis → subcutis), Sebaceous glands (secrete sebum — holocrine secretion), Eccrine sweat glands (whole body — thermoregulation, ACh innervation), Apocrine sweat glands (axilla, groin — modified — androgen-sensitive, odour when colonised by bacteria), Nails (modified epidermis, matrix = nail root).'},
+      {type:'clinical',text:'Skin graft types: Split-thickness (epidermis + part of dermis) — large donor site can regenerate. Full-thickness (epidermis + full dermis) — better cosmetic result, smaller donor site. Avascular graft survives by plasmatic imbibition initially, then neovascularisation (2–3 days). Failure causes: haematoma, seroma, movement, infection.'},
+      {type:'exam',text:'Burns classification: Superficial (1st degree) = epidermis only (erythema, painful). Partial thickness (2nd degree) = epidermis + part dermis — superficial partial (blistering, pink, painful, heals <2 weeks) vs deep partial (pale, reduced sensation, >2 weeks). Full thickness (3rd degree) = all skin layers, insensate (no nerve endings), leathery/waxy, needs grafting.'},
+    ]},
+    // ── 34 ──
+    {id:'gi-tract-anatomy',title:'GI Tract Anatomy',searchTerm:'gastrointestinal tract anatomy stomach duodenum colon illustration labeled',notes:[
+      {type:'key',text:'Stomach: C-shaped, between oesophagus (T10) and duodenum (pylorus at L1). Parts: Cardia, Fundus (lies above gastro-oesophageal junction), Body (largest), Pyloric antrum, Pylorus. Lesser curvature = right gastroepiploic artery. Greater curvature = left + right gastroepiploic arteries.'},
+      {type:'key',text:'Duodenum: C-shaped, 25 cm, mostly retroperitoneal (except 1st part). 4 parts: 1st (mobile, with duodenal cap = site of 95% peptic ulcers), 2nd (descending — bile + pancreatic ducts open at ampulla of Vater/major duodenal papilla), 3rd (horizontal, crosses L3), 4th (ascending to duodenojejunal flexure at L2, supported by ligament of Treitz).'},
+      {type:'key',text:'Large intestine: Caecum (with ileocaecal valve, appendix at McBurney\'s point), Ascending colon, Hepatic flexure, Transverse colon, Splenic flexure (supplied by SMA/IMA watershed = Griffith\'s point), Descending colon, Sigmoid colon, Rectum, Anal canal.'},
+      {type:'clinical',text:'Appendix position: Usually retrocaecal (75%) or pelvic (20%) — explains variable pain location in appendicitis. Retrocaecal → right flank/back pain. Pelvic → suprapubic, urinary symptoms, rectal discomfort. Base always at McBurney\'s point regardless of position. Psoas sign (retrocaecal appendicitis) — hip extension painful.'},
+      {type:'exam',text:'Blood supply: Superior mesenteric artery (SMA, from aorta at L1) — small bowel + right colon up to 2/3 transverse. Inferior mesenteric artery (IMA, L3) — left 1/3 transverse + descending + sigmoid + upper rectum. Marginal artery of Drummond links SMA + IMA. Rectum also supplied by middle + inferior rectal arteries (IIA branches).'},
+    ]},
+    // ── 35 ──
+    {id:'nerve-supply-summary',title:'Key Nerve Injury Summary',searchTerm:'peripheral nerve injury upper lower limb diagram dermatome map colored',notes:[
+      {type:'key',text:'Upper limb nerve injuries at a glance: Axillary nerve (C5/C6, surgical neck humerus) → deltoid paralysis + loss of lateral shoulder sensation (regimental badge). Long thoracic nerve (C5–C7, mastectomy) → serratus anterior paralysis → winged scapula (especially during wall push-up).'},
+      {type:'key',text:'Radial nerve (C5–T1, spiral groove midshaft humerus) → wrist drop + finger drop, ↓sensation dorsum hand. Median nerve (carpal tunnel, cubital fossa) → ape hand (thenar wasting) + loss of LOAF muscles + lateral 3½ fingers sensation. Ulnar nerve (medial epicondyle elbow, hook of hamate) → claw hand (ring + little, "ulnar paradox") + loss of hypothenar + interossei.'},
+      {type:'key',text:'Lower limb nerve injuries: Femoral nerve (L2–4, inguinal region) → quadriceps paralysis + absent knee jerk + anterior thigh/medial leg sensory loss. Sciatic nerve (piriformis level) → hamstrings + all below knee (foot drop + plantarflexion loss). Common peroneal (fibula neck) → foot drop only + dorsum foot sensory loss.'},
+      {type:'mnemonic',text:'"Ulnar Paradox": The more distal the ulnar nerve lesion, the more pronounced the claw deformity. Proximal lesion → all intrinsics + FDP medial half affected → less obvious clawing (because FDP = flexor). Distal lesion → only intrinsics affected → intact FDP hyperflexes IPs → worse claw ring + little fingers.'},
+      {type:'exam',text:'Nerve root dermatomal landmarks: C4 = shoulder tip, C6 = thumb, C7 = middle finger, C8 = little finger, T4 = nipple, T10 = umbilicus, L4 = big toe (medial), L5 = middle toe, S1 = little toe. Myotomal levels: C5 = shoulder abduction, C6 = elbow flexion, C7 = elbow extension, L3/L4 = knee extension, L5 = foot dorsiflexion, S1 = plantarflexion.'},
+    ]},
+  ],
+
+  physiology: [
+    {id:'cardiac-output',title:'Cardiac Output & Frank-Starling',searchTerm:'cardiac output heart Frank-Starling curve stroke volume diagram physiology',notes:[
+      {type:'story',text:'Imagine your heart as a pump filling a swimming pool every day. If the pool is only half-filled with water (low blood volume/preload), the pump doesn\'t work hard. If you fill it more (increase preload), the pump stretches and pumps MORE with each beat (Frank-Starling law — like stretching a rubber band further → it snaps back harder). Cardiac output = how much blood the heart pumps per minute = heart rate × stroke volume. In exercise, both increase. In heart failure, the pump is weak — your body compensates by beating faster (↑HR) and retaining water (↑preload) — but eventually the pump is overwhelmed → fluid backs up → breathlessness (pulmonary oedema).'},
+      {type:'key',text:'CO = HR × SV. Normal resting = 5 L/min. Cardiac index = CO ÷ BSA (2.5–3.5 L/min/m²). During maximal exercise CO rises to 20–25 L/min.'},
+      {type:'key',text:'3 SV determinants: Preload (EDV — venous return → sarcomere stretch), Afterload (aortic diastolic pressure, resistance LV overcomes), Contractility (inotropy — intrinsic myocardial force independent of preload).'},
+      {type:'key',text:'Frank-Starling Law: ↑preload → ↑sarcomere stretch (optimal actin-myosin overlap) → ↑force → ↑SV. Heart auto-adjusts output to equal venous return. Explains why RV and LV outputs remain equal.'},
+      {type:'clinical',text:'Heart failure: ↓contractility → ↓CO → compensatory ↑HR + ↑preload (RAAS) + ventricular hypertrophy. Decompensated → pulmonary oedema (L HF) or peripheral oedema (R HF). Starling curve shifts down and right.'},
+      {type:'exam',text:'EF = SV ÷ EDV × 100%. Normal ≥55%. HFrEF: EF <40% (systolic). HFpEF: EF ≥50% — stiff ventricle, impaired filling (diastolic). Dobutamine: β1 agonist → ↑contractility. Digoxin: inhibits Na⁺/K⁺-ATPase → ↑intracellular Ca²⁺ → ↑inotropy.'},
+    ]},
+    {id:'cardiac-cycle',title:'Cardiac Cycle & Heart Sounds',searchTerm:'cardiac cycle Wiggers diagram pressure volume heart sounds ECG',notes:[
+      {type:'story',text:'Every heartbeat is a precisely timed sequence — like a symphony where each instrument plays at exactly the right moment. S1 (\'lub\') = AV valves slam shut when ventricles begin contracting — this stops blood flowing back into atria. S2 (\'dub\') = aortic and pulmonary valves slam shut when ventricles relax — this stops blood flowing back from arteries. The gap between S1 and S2 = systole (heart contracting, ejecting blood). The gap between S2 and next S1 = diastole (heart relaxing, filling with blood). Additional sounds (S3, S4) are abnormal — like rattles in an engine — they signal heart disease.'},
+      {type:'key',text:'One cycle (at HR 75 = 0.8 s): Atrial systole (P wave) → Isovolumetric contraction (AV valves close = S1) → Rapid ejection → Reduced ejection (T wave) → Isovolumetric relaxation (semilunar valves close = S2) → Rapid filling → Reduced filling.'},
+      {type:'key',text:'LV systolic pressure ~120 mmHg. LV diastolic ~5 mmHg. Aortic diastolic ~80 mmHg. Aortic valve opens when LV > aortic diastolic. Mitral opens when LV < LA pressure (~10 mmHg).'},
+      {type:'key',text:'Heart sounds: S1 = AV valve closure (start systole). S2 = semilunar closure (start diastole, A2 before P2, split widens on inspiration). S3 = rapid ventricular filling (physiological in youth; pathological = HF, volume overload). S4 = atrial kick against stiff ventricle — always pathological (LVH, AS, hypertension).'},
+      {type:'clinical',text:'Aortic stenosis: Ejection systolic murmur (ESM), crescendo-decrescendo, right 2nd ICS → carotids. Slow-rising pulse, narrow pulse pressure, S4. Triad when severe: Syncope, Angina, Dyspnoea (SAD = poor prognosis without valve replacement).'},
+      {type:'exam',text:'P-V loop: Area = stroke work. Width = SV. ↑Contractility = loop shifts LEFT + UP (same EDV, greater pressure, more SV). ↑Preload = loop shifts RIGHT (↑EDV → ↑SV). ↑Afterload = loop shifts UP + RIGHT (↑end-systolic volume, ↓SV).'},
+    ]},
+    {id:'ecg-conduction',title:'ECG & Cardiac Conduction',searchTerm:'ECG electrocardiogram cardiac conduction pathway diagram labeled',notes:[
+      {type:'story',text:'The ECG is like CCTV for the heart\'s electrical system. The P wave shows the signal spreading through the atria (a hill). The flat PR segment is the signal pausing at the AV node (like a traffic light). The tall QRS complex is the electrical storm through the ventricles (making them contract). The T wave is the ventricles resetting (recharging). If the QRS is too wide (>0.12s), the signal is going through slow muscle tissue, not fast Purkinje fibres — bundle branch block. If the PR is too long (>0.2s), the AV node is delayed — heart block.'},
+      {type:'key',text:'Conduction pathway: SA node (60–100 bpm, right atrium) → AV node (delay 0.1 s — allows filling, 40–60 bpm escape) → Bundle of His → L + R bundle branches → Purkinje fibres → ventricular myocardium.'},
+      {type:'key',text:'ECG waves: P (atrial depol). PR interval 0.12–0.20 s (AV delay). QRS <0.12 s (ventricular depol). ST segment (plateau). T (ventricular repol — upright in most leads). QTc <440 ms M, <460 ms F.'},
+      {type:'key',text:'Pacemaker AP (SA/AV node): Phase 4 = spontaneous depolarisation (funny current If + ICaT) → threshold → upstroke via L-type Ca²⁺ channels (slow). Ventricular AP: Phase 0 = fast Na⁺; Phase 2 = plateau (Ca²⁺); Phase 3 = K⁺ repolarisation; Phase 4 = stable.'},
+      {type:'clinical',text:'3rd degree (complete) heart block: No atrial-ventricular conduction. P waves and QRS independent (AV dissociation). Idioventricular escape 20–40 bpm, wide QRS. Stokes-Adams attacks (syncope). Requires permanent pacemaker.'},
+      {type:'exam',text:'Vaughan-Williams antiarrhythmics: Class I — Na⁺ block (lidocaine Ib, flecainide Ic). Class II — β blockers (metoprolol). Class III — K⁺ block, ↑APD (amiodarone, sotalol). Class IV — Ca²⁺ block (verapamil, diltiazem — slow AV node). Digoxin — ↑vagal tone → rate control in AF.'},
+    ]},
+    {id:'blood-pressure-regulation',title:'Blood Pressure Regulation',searchTerm:'blood pressure RAAS baroreceptor reflex diagram physiology colored',notes:[
+      {type:'story',text:'Blood pressure regulation is like a home heating system with multiple thermostats. The immediate thermostat (baroreceptor reflex) is in your neck and aorta — if BP drops suddenly (standing up), these sensors fire and your heart beats faster + blood vessels tighten within seconds. The slow thermostat (RAAS) kicks in over hours to days — when BP is low, the kidneys release renin → which triggers a chain reaction → aldosterone → kidneys retain salt and water → blood volume rises → BP rises. ACE inhibitors block a step in this chain, which is why they lower blood pressure so effectively.'},
+      {type:'key',text:'MAP = DBP + ⅓ pulse pressure = CO × TPR. Normal 70–105 mmHg. Organ autoregulation 60–160 mmHg. Below 60 → inadequate perfusion → shock.'},
+      {type:'key',text:'Short-term: Baroreceptor reflex — carotid sinus (CN IX) + aortic arch (CN X) → NTS medulla. ↑BP → ↑parasympathetic (↓HR, ↓contractility) + ↓sympathetic (vasodilation) → ↓CO + ↓TPR.'},
+      {type:'key',text:'Long-term: RAAS — ↓renal perfusion → renin (JGA) → Ang I → ACE (lung) → Ang II → aldosterone (↑Na⁺/H₂O retention) + vasoconstriction + ↑ADH. Net: ↑blood volume → ↑BP.'},
+      {type:'clinical',text:'ACE inhibitors (ramipril): Block Ang I→II. ↓Aldosterone + vasodilation. ↑Bradykinin → dry cough (most common SE). Contraindicated: bilateral RAS, pregnancy. ARBs (losartan) block Ang II receptor — no cough.'},
+      {type:'exam',text:'Shock: Hypovolaemic (↓preload, cold peripheries, ↑HR, ↑SVR). Cardiogenic (↓contractility, cold, ↑JVP). Distributive/Septic (↓SVR, warm/flushed, ↑HR). Obstructive (PE, tamponade — ↓preload). Target MAP >65 mmHg in all.'},
+    ]},
+    {id:'lung-volumes-spirometry',title:'Lung Volumes & Spirometry',searchTerm:'lung volumes spirometry FVC FEV1 diagram obstructive restrictive',notes:[
+      {type:'story',text:'Lung volumes are like measuring a water tank. Tidal volume = the water you normally add and remove per breath (500 mL). Inspiratory reserve = how much MORE water you could add with a deep breath. Expiratory reserve = how much more you can force out. Residual volume = the minimum water that always stays in (keeps the tank from collapsing — RV cannot be measured by blowing into a spirometer). FEV₁/FVC is the KEY test — it measures how fast you can empty the tank. A slow emptier (low ratio) = obstructed airways (asthma, COPD — like breathing through a straw). A small tank (low FVC, normal ratio) = restricted lungs (fibrosis).'},
+      {type:'key',text:'Static volumes: TV 500 mL, IRV 3000 mL, ERV 1100 mL, RV 1200 mL. RV cannot be measured by spirometry — use helium dilution or body plethysmography.'},
+      {type:'key',text:'Capacities: FRC = ERV + RV = 2300 mL (end quiet expiration). TLC = all = 5800 mL. VC = IRV + TV + ERV = 4600 mL. IC = IRV + TV = 3500 mL.'},
+      {type:'key',text:'FEV₁/FVC: Normal >0.7. Obstructive (asthma, COPD): ↓↓FEV₁, FVC normal or slight ↓ → ratio <0.7, RV↑↑ (air trapping). Restrictive (fibrosis, kyphoscoliosis): ↓FVC + ↓FEV₁ proportional → ratio normal/↑, all volumes ↓.'},
+      {type:'mnemonic',text:'Dead space: Anatomical = 150 mL (conducting airways, no alveoli). Physiological = anatomical + alveolar DS (ventilated but not perfused, e.g., PE). Normally equal. ↑physiological DS → ↑alveolar PCO₂.'},
+      {type:'exam',text:'V/Q ratio: Normal = 0.8. V/Q = 0 → shunt (consolidation, atelectasis — ↓PaO₂, does NOT improve with 100% O₂). V/Q = ∞ → dead space (PE). Apex V/Q>3 (over-ventilated). Base V/Q<0.6 (gravity → over-perfused).'},
+    ]},
+    {id:'gas-exchange-transport',title:'Gas Exchange & O₂/CO₂ Transport',searchTerm:'oxygen haemoglobin dissociation curve Bohr effect diagram physiology',notes:[
+      {type:'story',text:'Haemoglobin is like a taxi with 4 seats — it picks up oxygen in the lungs (where O₂ is abundant) and drops it off at tissues (where O₂ is needed). The sigmoid shape of the O₂-Hb curve is brilliant: in the lungs where PO₂ is HIGH, Hb grabs O₂ eagerly (sits high on the flat part of curve = 97% saturated). At tissues where PO₂ is LOW and CO₂ is HIGH (Bohr effect), the taxi releases most of its O₂. CO poisoning fills the taxi seats with CO instead of O₂ — the taxi looks full (normal SpO₂ on pulse oximetry) but carries nothing useful → hypoxia despite \'normal\' readings.'},
+      {type:'key',text:'O₂ transport: 98.5% bound to Hb (cooperative sigmoid binding, 4 haem groups). 1.5% dissolved (PaO₂ measurement). Hb also major blood H⁺ buffer.'},
+      {type:'key',text:'Bohr effect (right shift = ↓affinity, ↑O₂ unloading to tissues): ↑PCO₂, ↑H⁺, ↑temperature, ↑2,3-DPG. Left shift (↑affinity): HbF (γ chains, ↓2,3-DPG binding → ↑O₂ uptake from maternal blood), CO poisoning, alkalosis, ↓temperature.'},
+      {type:'key',text:'CO₂ transport: 70% as HCO₃⁻ (CA in RBCs: CO₂ + H₂O ↔ H₂CO₃ ↔ H⁺ + HCO₃⁻; HCO₃⁻ exits → Cl⁻ enters = chloride shift). 23% carbaminoHb. 7% dissolved.'},
+      {type:'clinical',text:'CO poisoning: CO binds Hb 240× > O₂ + left-shifts curve → ↓O₂ unloading. PaO₂ normal (dissolved O₂ unaffected). SpO₂ falsely normal (pulse ox). Cherry-red skin. Treat: 100% O₂ (t½: 5h → 1h) or hyperbaric O₂.'},
+      {type:'exam',text:'Hypoxaemia + response to 100% O₂: Low FiO₂ → improves. Hypoventilation → improves. V/Q mismatch → improves. Diffusion impairment → improves. Shunt (V/Q=0) → does NOT improve. Key diagnostic test.'},
+    ]},
+    {id:'ventilation-control',title:'Control of Ventilation',searchTerm:'control of breathing respiratory centre chemoreceptors diagram',notes:[
+      {type:'key',text:'Respiratory rhythm: Pre-Bötzinger complex (medulla) = primary oscillator. DRG (dorsal respiratory group) integrates afferent input → inspiration. VRG (ventral) = forced expiration + rhythm. Pontine centres modulate.'},
+      {type:'key',text:'Central chemoreceptors (ventral medulla): Respond to PCO₂ via CSF pH. PRIMARY driver of ventilation. CO₂ crosses BBB freely; H⁺ cannot. Blunted in chronic CO₂ retainers (COPD) — renal HCO₃⁻ compensation resets.'},
+      {type:'key',text:'Peripheral chemoreceptors (carotid + aortic bodies): ONLY receptors sensitive to ↓PaO₂ (<60 mmHg). Also respond to ↑PCO₂, ↑H⁺. Carotid bodies (CN IX) most important. Secondary driver.'},
+      {type:'clinical',text:'COPD + O₂ therapy: CO₂ retention → central chemoreceptors blunted. Some patients rely on hypoxic drive. Uncontrolled high-flow O₂ → removes hypoxic drive → respiratory depression. Use controlled O₂ (target SpO₂ 88–92% in COPD exacerbation).'},
+      {type:'exam',text:'Other reflexes: Hering-Breuer (pulmonary stretch receptors, CN X → inhibit inspiration on lung inflation — mainly active in neonates). J receptors (juxta-capillary, pulmonary oedema/PE → tachypnoea). Cough (irritant receptors, CN X afferent → CN X efferent + phrenic).'},
+    ]},
+    {id:'gfr-renal-clearance',title:'GFR & Renal Clearance',searchTerm:'nephron anatomy GFR tubular reabsorption secretion diagram labeled',notes:[
+      {type:'story',text:'The kidney is like a water purification plant that filters 180 litres of blood plasma every day — but then reclaims 99% of the good stuff (glucose, water, salts, amino acids) and lets only waste products go. GFR (glomerular filtration rate) measures the filter\'s power. As kidney disease progresses, GFR falls — but creatinine (a waste product) rises EXPONENTIALLY as GFR falls: when GFR halves, creatinine doubles. Think of the nephron as a factory with specialised floors: glomerulus (the filter — everything small gets through); PCT (reclaims the valuables); loop of Henle (concentrates or dilutes depending on need); DCT and collecting duct (fine-tunes salt and water under hormonal control).'},
+      {type:'key',text:'GFR = UV ÷ P. Normal = 125 mL/min = 180 L/day. ~99% reabsorbed → 1.5 L urine. Inulin = gold standard (freely filtered, not secreted, not reabsorbed). Creatinine slightly overestimates (some secretion).'},
+      {type:'key',text:'Tubular reabsorption: PCT (65% Na⁺, all glucose + amino acids, 85% HCO₃⁻). Loop thick ascending (25% Na⁺, NKCC2). DCT (5% Na⁺, NCC — thiazide target). Collecting duct (1–3% Na⁺ ENaC = aldosterone; water AQP2 = ADH).'},
+      {type:'key',text:'Tm (transport maximum): Glucose carriers saturated at plasma glucose >180–200 mg/dL (renal threshold) → glycosuria. Osmotic diuresis → polyuria. Basis of SGLT2 inhibitors (gliflozins) — block PCT glucose reabsorption → glycosuria → ↓blood glucose + weight loss + ↓BP.'},
+      {type:'clinical',text:'Diuretics by site: Acetazolamide → PCT (↓HCO₃⁻ reabsorption, treats altitude sickness, glaucoma). Furosemide → thick ascending (blocks NKCC2 — most powerful, used in HF, oedema). Thiazides → DCT (block NCC, first-line hypertension). Spironolactone/amiloride → collecting duct (K⁺-sparing, used in HF, hyperaldosteronism).'},
+      {type:'exam',text:'Starling forces at glomerulus: Pgc (55 mmHg) drives filtration. πgc (30 mmHg) opposes. Pbs (15 mmHg) opposes. Net filtration = 10 mmHg. ↑Pgc (afferent dilation/efferent constriction → ↑GFR). ↓πgc (↓albumin → ↑GFR transiently). Obstruction → ↑Pbs → ↓GFR.'},
+    ]},
+    {id:'countercurrent-mechanism',title:'Countercurrent Mechanism & ADH',searchTerm:'countercurrent multiplier kidney loop Henle ADH diagram physiology',notes:[
+      {type:'story',text:'Concentrating urine is like making a strong cup of tea — you need to remove the water to make it more concentrated. The loop of Henle is like a hairpin that goes deep into the salty medulla of the kidney and uses a clever trick: as fluid flows DOWN the descending limb, water leaves (loop is water-permeable), making the fluid saltier. As fluid flows UP the ascending limb, salt is pumped OUT but water cannot follow (impermeable) — this builds up a salty concentration gradient in the medulla. ADH (like a tap controller) then decides how much water the collecting duct absorbs from this salty zone. No ADH = dilute urine. Maximum ADH = concentrated urine. Furosemide blocks the salt pump → destroys the gradient → cannot concentrate urine even with ADH.'},
+      {type:'key',text:'Goal: Build cortico-medullary gradient (300 → 1200 mOsm/kg) to allow urine concentration. Countercurrent multiplier (loop of Henle) + countercurrent exchanger (vasa recta preserve gradient).'},
+      {type:'key',text:'Descending thin limb: Permeable to water (AQP1), NOT NaCl → water exits passively → tubular fluid becomes hyperosmotic. Thick ascending limb: IMPERMEABLE to water, actively reabsorbs NaCl via NKCC2 → dilutes tubular fluid, builds gradient. Furosemide blocks NKCC2 → destroys medullary gradient → ↓urine concentration ability.'},
+      {type:'key',text:'ADH (vasopressin): Stimuli — ↑plasma osmolarity (primary, supraoptic osmoreceptors) + ↓volume (secondary). Actions: V2 receptors on collecting duct → cAMP → PKA → AQP2 insertion → water reabsorption. Also ↑urea permeability inner medullary CD → ↑urea in medulla (~50% of gradient).'},
+      {type:'clinical',text:'SIADH: Excess ADH → water retention → dilutional hyponatraemia (↓plasma Na⁺, ↓osmolarity, ↑urine osmolarity >100 mOsm/kg). Causes: CNS disease, pulmonary disease, SCLC (ectopic ADH), drugs (carbamazepine, SSRIs). Tx: fluid restriction, tolvaptan (V2 antagonist), hypertonic saline (severe).'},
+      {type:'exam',text:'Diabetes insipidus: Central DI (↓ADH — head trauma, surgery) vs Nephrogenic DI (↓ADH response — lithium, hypercalcaemia, CKD). Both: polyuria + polydipsia + dilute urine (osmolarity <300). Water deprivation test: central DI responds to desmopressin (urine concentrates); nephrogenic does not.'},
+    ]},
+    {id:'acid-base-physiology',title:'Acid-Base Physiology',searchTerm:'acid base balance pH bicarbonate diagram clinical physiology',notes:[
+      {type:'story',text:'pH is like the body\'s most carefully guarded number — it must stay between 7.35 and 7.45 or enzymes malfunction and you die. CO₂ is an acid gas — more CO₂ = more acid = lower pH. HCO₃⁻ (bicarbonate) is a base — more HCO₃⁻ = less acid = higher pH. The lungs control CO₂ (fast — seconds to minutes: breathe faster → blow off CO₂ → ↑pH). The kidneys control HCO₃⁻ (slow — hours to days: retain or excrete bicarbonate). When one system goes wrong, the other compensates — but never perfectly. DKA is the classic: ↓HCO₃⁻ (acid overload from ketones) → lungs blow off CO₂ (Kussmaul breathing) → partial compensation. Always pH first, then identify the primary problem, then check compensation.'},
+      {type:'key',text:'Normal ABG: pH 7.35–7.45 | PaCO₂ 35–45 mmHg (respiratory) | HCO₃⁻ 22–26 mEq/L (metabolic) | PaO₂ 80–100 mmHg. Acidosis <7.35. Alkalosis >7.45.'},
+      {type:'key',text:'Approach: (1) pH — acid or alkaline? (2) PaCO₂ — same direction as pH = metabolic primary; opposite = respiratory primary. (3) HCO₃⁻ confirms. (4) Calculate compensation. (5) Anion gap if metabolic acidosis.'},
+      {type:'key',text:'4 primary disorders: Resp. acidosis (↑PCO₂ → ↓pH; renal compensation ↑HCO₃⁻, days). Resp. alkalosis (↓PCO₂ → ↑pH; renal ↓HCO₃⁻). Metab. acidosis (↓HCO₃⁻ → ↓pH; Kussmaul breathing ↓PCO₂, immediate). Metab. alkalosis (↑HCO₃⁻ → ↑pH; hypoventilation ↑PCO₂, limited by hypoxia).'},
+      {type:'clinical',text:'Anion Gap = Na⁺ − (Cl⁻ + HCO₃⁻), normal 8–12. High AG — MUDPILES: Methanol, Uraemia, DKA, Propylene glycol, Isoniazid/Iron, Lactic acidosis, Ethylene glycol, Salicylates. Normal AG (hyperchloraemic): diarrhoea, RTA, saline infusion.'},
+      {type:'exam',text:"Winter's formula (metabolic acidosis compensation): Expected PCO₂ = 1.5 × HCO₃⁻ + 8 ± 2. Metabolic alkalosis: PCO₂ rises 0.7 per 1 mEq/L ↑HCO₃⁻. Chronic resp. acidosis: HCO₃⁻ rises 3.5 per 10 mmHg ↑PCO₂. Compensation never overcorrects — if it does, mixed disorder."},
+    ]},
+    {id:'action-potentials',title:'Action Potentials & Nerve Conduction',searchTerm:'action potential sodium potassium nerve diagram phases labeled',notes:[
+      {type:'story',text:'A nerve action potential is like a line of dominos falling — one triggers the next in a self-propagating wave. The resting neuron is like a coiled spring (−70 mV, negative inside). When a stimulus reaches threshold, voltage-gated sodium channels snap open → Na⁺ floods in (positive charges) → inside rapidly becomes positive (+30 mV) = depolarisation. Then Na⁺ channels close and K⁺ channels open → K⁺ flows out → inside becomes negative again = repolarisation. The absolute refractory period (when Na⁺ channels are inactivated) ensures the dominos can only fall in ONE direction — the signal cannot go backwards. Myelinated nerves skip from node to node (saltatory conduction) — much faster than unmyelinated fibres.'},
+      {type:'key',text:'Resting potential: −70 mV (neurons), −90 mV (skeletal muscle). Set by: Na⁺/K⁺-ATPase (3 Na⁺ out, 2 K⁺ in, electrogenic) + K⁺ leak channels (dominant resting permeability → K⁺ exits → inside negative).'},
+      {type:'key',text:'AP phases: Phase 0 — voltage-gated Na⁺ channels open at threshold (−55 mV) → rapid rise to +30 mV. Phase 3 — Na⁺ channels inactivate; K⁺ channels open → K⁺ exits → repolarisation. Phase 4 — resting (neurons) or slow depolarisation (pacemaker).'},
+      {type:'key',text:'Refractory periods: ARP — Na⁺ channels inactivated → cannot fire (limits upper frequency). RRP — channels partially recovered, above-threshold stimulus required. Cardiac ARP = whole systole → prevents tetany.'},
+      {type:'clinical',text:'Local anaesthetics (lidocaine, bupivacaine): Block voltage-gated Na⁺ channels in open/inactivated state (use-dependent). Non-ionised form crosses membrane → ionised form blocks inside channel. Less effective in acidic inflamed tissue (→ more ionised → cannot cross membrane).'},
+      {type:'exam',text:'Nerve fibre types: Aα (70–120 m/s, motor + proprioception). Aβ (touch, pressure). Aδ (fast pain, temp). C (unmyelinated, <2 m/s, slow/burning pain, post-ganglionic autonomic). Myelinated fibres: saltatory conduction (jumps between nodes of Ranvier) → faster + energy-efficient. MS: demyelination → slowed/blocked.'},
+    ]},
+    {id:'synaptic-transmission',title:'Synaptic Transmission & Neurotransmitters',searchTerm:'synapse neurotransmitter diagram acetylcholine nerve terminal illustration',notes:[
+      {type:'key',text:'Chemical synapse: AP → presynaptic terminal → voltage-gated Ca²⁺ channels open → Ca²⁺ influx → vesicle fusion (SNARE proteins) → NT exocytosis → diffuses across cleft → binds postsynaptic receptor → terminated (reuptake/enzymatic degradation/diffusion).'},
+      {type:'key',text:'ACh: Synthesised by choline acetyltransferase. At: NMJ (nicotinic N₂), all autonomic ganglia (nicotinic N₁), parasympathetic postganglionic (muscarinic M), sympathetic to sweat glands (muscarinic). Degraded by AChE in cleft.'},
+      {type:'key',text:'CNS NTs: Dopamine (substantia nigra → striatum; reward → nucleus accumbens; ↓prolactin tuberoinfundibular). Serotonin/5-HT (raphe → mood, sleep, appetite). Noradrenaline (locus coeruleus → arousal). GABA (inhibitory, Cl⁻ influx). Glutamate (excitatory, AMPA + NMDA).'},
+      {type:'clinical',text:'Myasthenia Gravis: IgG anti-AChR antibodies → ↓NMJ receptor number → fatigable weakness. Ptosis + diplopia most common. Dx: anti-AChR Ab, edrophonium (Tensilon) test, EMG decremental response. Tx: pyridostigmine (AChE inhibitor) + thymectomy + immunosuppression.'},
+      {type:'exam',text:'Botulinum toxin: Cleaves SNARE → blocks ACh release → flaccid paralysis. Tetanus toxin: blocks glycine + GABA at spinal inhibitory interneurons → spastic paralysis. Organophosphates: inhibit AChE → ACh accumulates → SLUDGE + bronchospasm + bradycardia + seizures. Antidote: atropine + pralidoxime (reactivates AChE if given early).'},
+    ]},
+    {id:'muscle-physiology',title:'Skeletal Muscle Physiology',searchTerm:'sarcomere actin myosin sliding filament anatomy diagram labeled',notes:[
+      {type:'story',text:'Muscle contraction is like a rowing team pulling an oar in perfect synchrony. Each sarcomere is one rowing stroke: myosin heads (oars) grab actin filaments (the water), pull them inward (power stroke), release, reset, and repeat. This pulls the Z-discs (the ends of the sarcomere) closer together → the muscle shortens. The key trigger is calcium — it binds troponin C, which moves tropomyosin aside (like removing a guard from the actin binding site) → myosin can attach. When calcium is pumped back into the SR (sarcoplasmic reticulum), the guard returns and the muscle relaxes. ATP is needed for BOTH contraction (power stroke) AND relaxation (pumping Ca²⁺ back). No ATP = rigor mortis — muscles locked in contraction.'},
+      {type:'key',text:'Sarcomere (Z disc to Z disc): Thin filaments (actin + tropomyosin + troponin TIC). Thick filaments (myosin II). A band = thick filament length (constant). I band = thin only (shortens). H zone = thick only (shortens). M line = centre.'},
+      {type:'key',text:'Cross-bridge cycle: ATP hydrolysis → myosin head cocked (high energy state). Ca²⁺ binds TnC → tropomyosin shifts → actin binding site exposed → myosin binds actin → power stroke (Pi then ADP released, head tilts 45°). New ATP → detachment → cycle. No ATP → rigor mortis (locked cross-bridges).'},
+      {type:'key',text:'E-C coupling: AP → T-tubules → DHPR (voltage sensor) → activates RyR1 on SR → Ca²⁺ release → binds TnC → cross-bridge cycling. Relaxation: SERCA pump returns Ca²⁺ to SR. Cardiac = CICR (small Ca²⁺ influx via LTCC → triggers RyR2 → large Ca²⁺ from SR).'},
+      {type:'clinical',text:'Malignant hyperthermia: AD mutation in RyR1 → uncontrolled Ca²⁺ release → massive contraction → hyperthermia, rigidity, rhabdomyolysis, metabolic acidosis, hyperkalaemia. Triggered by: volatile anaesthetics (halothane) + succinylcholine. Treatment: dantrolene (RyR blocker) + cooling.'},
+      {type:'exam',text:'Muscle fibre types: Type I (slow-twitch, red, many mitochondria, fatigue-resistant, oxidative — marathon). Type IIa (fast, moderate, both pathways). Type IIb (fast-twitch, white, glycolytic, fatigues rapidly — sprinting). Training: IIb → IIa conversion. Fibre type determined by motor neuron innervation.'},
+    ]},
+    {id:'gi-physiology',title:'GI Physiology',searchTerm:'gastric acid secretion GI hormones stomach anatomy diagram physiology',notes:[
+      {type:'story',text:'The stomach is a sophisticated acid bath and churning machine. Parietal cells are the acid factories — they make HCl (strong enough to dissolve metal!) via a proton pump. Three bosses tell them to make acid: histamine (released by nearby cells → H2 blocker like ranitidine blocks this pathway), acetylcholine (vagus nerve → atropine blocks this), and gastrin (hormone from G cells → released when food is present). The stomach also makes intrinsic factor — essential for vitamin B12 absorption — so damage to parietal cells (e.g., autoimmune gastritis) causes both anacidity AND B12 deficiency. PPIs (omeprazole) block the final common pathway — the proton pump itself — regardless of which boss gives the order.'},
+      {type:'key',text:'Parietal cells → HCl via H⁺/K⁺-ATPase. Stimulated by: Histamine (H₂ → ↑cAMP), ACh (M₃ → ↑Ca²⁺), Gastrin (CCK-B → ↑Ca²⁺). Intrinsic factor (IF) also from parietal cells — essential for B12 absorption at terminal ileum.'},
+      {type:'key',text:'Cell types: Chief cells → pepsinogen (→ pepsin by HCl). G cells (antrum) → gastrin (stimulated by AAs, ACh). ECL cells → histamine (stimulated by gastrin). D cells → somatostatin (inhibits gastrin + HCl — feedback off). Parietal → HCl + IF.'},
+      {type:'key',text:'GI hormones: Gastrin (G cells) → ↑HCl, ↑motility, trophic to mucosa. CCK (I cells, duodenum, fat+protein) → gallbladder contraction + pancreatic enzymes + ↓gastric emptying + satiety. Secretin (S cells, low pH) → pancreatic HCO₃⁻ + ↓gastrin. GIP/GLP-1 → incretin effect (↑insulin).'},
+      {type:'clinical',text:'Zollinger-Ellison syndrome: Gastrinoma (pancreas/duodenum) → ↑↑gastrin → ↑↑HCl → multiple peptic ulcers (including jejunum), diarrhoea + steatorrhoea (acid inactivates lipase). Dx: ↑fasting gastrin + secretin stimulation test (paradoxical ↑gastrin). Tx: high-dose PPI + tumour resection.'},
+      {type:'exam',text:'Absorption sites: Fe²⁺ (duodenum, needs acid + vitamin C). B12 + IF (terminal ileum). Folate (proximal jejunum). Bile salts (terminal ileum, enterohepatic circulation — 95% recycled). Fat-soluble vitamins (small intestine, needs bile). Glucose + AAs (Na⁺-linked, proximal jejunum). Water/electrolytes (colon, 1.5 L/day).'},
+    ]},
+    {id:'liver-physiology',title:'Liver & Biliary Physiology',searchTerm:'liver anatomy function bile bilirubin metabolism diagram illustration',notes:[
+      {type:'story',text:'The liver is the body\'s most multitasking organ — like a factory, a recycling plant, and a storage warehouse combined. It processes everything absorbed from the gut (via the portal vein), makes proteins your blood desperately needs (albumin — the volume keeper; clotting factors — the blood clotters), detoxifies drugs and ammonia, makes bile (the fat-digesting liquid), and stores energy (glycogen). In liver failure, ALL these functions fail simultaneously: no albumin → fluid leaks out (oedema, ascites); no clotting factors → bleeding; no urea cycle → ammonia accumulates → encephalopathy (confusion → coma); no bile → fat malabsorption + jaundice. Bilirubin (orange-yellow from haemoglobin breakdown) must be conjugated (made water-soluble) by the liver before excretion — failure to conjugate = jaundice.'},
+      {type:'key',text:'Liver functions: Metabolism (glucose homeostasis — GNG + glycogenolysis; lipids — VLDL, ketones; amino acids — transamination + urea). Synthesis (albumin, ALL clotting factors except vWF, cholesterol, bile salts). Detoxification (ammonia → urea; bilirubin conjugation; CYP450 drug metabolism). Storage (glycogen, vitamins A/D/K/B12, iron as ferritin).'},
+      {type:'key',text:'Bilirubin pathway: Haem → biliverdin → unconjugated bilirubin (UCB, lipid-soluble, albumin-bound, not filtered by kidney) → liver conjugation by UGT1A1 → conjugated bilirubin (CB, water-soluble → excreted in bile) → gut → urobilinogen (partially reabsorbed → urine; rest → stercobilin → stool colour).'},
+      {type:'key',text:'Jaundice types: Pre-hepatic (haemolysis): ↑UCB, normal LFTs, ↑urine urobilinogen, no bilirubin in urine. Hepatic: ↑UCB + CB, ↑ALT/AST. Post-hepatic/obstructive: ↑↑CB, pale stools, dark urine (CB filtered), pruritus (bile salts), ↑ALP + GGT.'},
+      {type:'clinical',text:'Liver failure: ↓albumin → oedema + ascites. ↓Clotting factors → ↑PT/INR (most sensitive early marker of synthetic function). ↑Ammonia → hepatic encephalopathy (asterixis, confusion). Portal hypertension → varices + caput medusae. ↓GNG → hypoglycaemia. Jaundice. Feminisation (↓sex hormone metabolism).'},
+      {type:'exam',text:'Enterohepatic circulation of bile salts: ~95% of bile salts reabsorbed at terminal ileum → portal vein → liver → re-secreted. Recycled 6–8×/day. Total bile salt pool = 2–4 g but 15–30 g secreted/day. Cholestyramine (resin) binds bile salts in gut → ↓reabsorption → liver makes more from cholesterol → ↓LDL.'},
+    ]},
+    {id:'endocrine-overview',title:'Endocrine System Overview',searchTerm:'endocrine system pituitary thyroid adrenal hormones diagram colored',notes:[
+      {type:'story',text:'The endocrine system is the body\'s hormone postal service — glands make chemical messages (hormones), release them into the blood, and they travel to distant target organs. The pituitary gland (at the base of the brain, size of a pea) is the \'head post office\' — it sends hormones that control ALL other endocrine glands (thyroid, adrenal, gonads). The hypothalamus (just above) is the \'postmaster general\' — it sends releasing hormones to the pituitary via a private blood system (portal). Key concept: NEGATIVE FEEDBACK — the final hormone produced feeds back to switch off the top of the chain (like a thermostat). When thyroid hormones are HIGH → they suppress TSH → suppress TRH. Most endocrine diseases are either TOO MUCH or TOO LITTLE of a hormone — and the clinical features are opposite.'},
+      {type:'key',text:'Receptor types: Water-soluble hormones (peptides, catecholamines) → surface receptors → second messengers (cAMP, IP3/DAG, tyrosine kinase). Lipid-soluble (steroids, thyroid hormones) → intracellular nuclear receptors → alter gene transcription. Exception: thyroid hormones are lipid-soluble but bind nuclear receptors.'},
+      {type:'key',text:'Anterior pituitary — FLAT PiG: FSH, LH, ACTH, TSH, Prolactin, GH. Posterior pituitary: ADH (supraoptic) + Oxytocin (paraventricular) — synthesised in hypothalamus, travel down axons, released from posterior pituitary.'},
+      {type:'key',text:'Thyroid: T4 (prohormone, 90% secreted) → T3 (active, deiodinase in liver/kidney). Effects: ↑BMR (↑Na⁺/K⁺-ATPase → ↑O₂ consumption), ↑HR + CO, ↑GI motility, CNS development (cretinism if deficiency in fetal/neonatal period). Bound to TBG in plasma.'},
+      {type:'clinical',text:"Adrenal cortex (GFR outside-in): Glomerulosa → Aldosterone (RAAS → ↑ENaC, Na⁺ retention, K⁺/H⁺ loss). Fasciculata → Cortisol (ACTH → ↑GNG, ↑catabolism, ↑lipolysis, ↓inflammation). Reticularis → Androgens (DHEA). Medulla → Adrenaline (80%) + Noradrenaline (20%)."},
+      {type:'exam',text:"Cushing's syndrome: Central obesity, moon face, buffalo hump, purple striae, easy bruising, osteoporosis, ↑BP, hyperglycaemia, proximal myopathy. Commonest cause: Cushing's disease (pituitary ACTH-oma, 70%). Distinguish by ACTH level + high-dose dexamethasone suppression test."},
+    ]},
+    {id:'reproductive-physiology',title:'Reproductive Physiology',searchTerm:'menstrual cycle ovulation hormones diagram FSH LH oestrogen',notes:[
+      {type:'story',text:'The menstrual cycle is like a 28-day rocket launch preparation that gets cancelled and restarted every month (unless fertilisation occurs). Days 1-14 (follicular phase): FSH from the pituitary recruits follicles, which produce more and more oestrogen → this builds up the endometrium (launch pad). At day 14, oestrogen peaks → this paradoxically SURGES LH (positive feedback) → ovulation (rocket launch). Days 14-28 (luteal phase): the empty follicle becomes the corpus luteum → secretes progesterone (maintains the launch pad for implantation). If no fertilisation → corpus luteum degenerates → progesterone crashes → endometrium sheds = menstruation. If fertilisation occurs → hCG from embryo keeps the corpus luteum alive → progesterone continues → no period.'},
+      {type:'key',text:'Menstrual cycle (28 days): Follicular phase (1–14): FSH → follicle growth → oestrogen → LH surge (day 14, from peak oestrogen positive feedback) → ovulation. Luteal phase (14–28): corpus luteum → progesterone + oestrogen → endometrial secretory change → if no implantation → luteal regression → menstruation.'},
+      {type:'key',text:'Hormones: Oestrogen — proliferative endometrium, ↑LH receptors, bone protection, ↑HDL ↓LDL, cervical mucus thinning, breast development. Progesterone — secretory endometrium, decidualisation, ↑BBT, thick cervical mucus (post-ovulation), ↓uterine motility, breast glandular development.'},
+      {type:'key',text:'Male: Testosterone (Leydig, LH-driven) → 2° sexual characteristics, spermatogenesis, anabolism. FSH → Sertoli cells → support spermatogenesis + inhibin B (negative feedback on FSH). Spermatogenesis takes 64 days. Capacitation in female tract. Sperm: head (nucleus + acrosome), midpiece (mitochondria), tail.'},
+      {type:'clinical',text:'PCOS: ↑LH:FSH → ↑androgen by theca cells → peripheral oestrone → ↑LH (positive feedback) → arrested follicle development → cysts. Insulin resistance → ↓SHBG → ↑free androgens. Features: oligo/amenorrhoea, hirsutism, acne, polycystic ovaries. Tx: combined OCP, metformin, clomifene for ovulation induction.'},
+      {type:'exam',text:'GnRH agonists (long-term): Initial ↑FSH/LH (flare) → then downregulation of GnRH receptors → ↓FSH/LH → ↓gonadal hormones. Used: prostate Ca, endometriosis, fibroids, precocious puberty. GnRH antagonists (cetrorelix): immediate suppression (no flare) → used in IVF to prevent premature LH surge.'},
+    ]},
+    {id:'calcium-phosphate',title:'Calcium & Phosphate Homeostasis',searchTerm:'calcium phosphate homeostasis PTH vitamin D bone diagram physiology',notes:[
+      {type:'key',text:'Normal Ca²⁺: 2.2–2.6 mmol/L (total). 50% ionised (active), 40% albumin-bound, 10% complexed. Correct for albumin: corrected Ca²⁺ = measured + 0.02 × (40 − albumin). Hypocalcaemia → tetany (Chvostek's + Trousseau's signs). Hypercalcaemia → "Stones, Bones, Groans, Moans, Psychic overtones."'},
+      {type:'key',text:'PTH (parathyroid chief cells): Released by ↓Ca²⁺ (primary) + ↓Mg²⁺. Actions: Bone → ↑osteoclasts → ↑Ca²⁺ + PO₄. Kidney → ↑Ca²⁺ reabsorption (DCT) + ↓PO₄ (PCT) + ↑1α-hydroxylase. Net: ↑Ca²⁺ + ↓PO₄.'},
+      {type:'key',text:'Vitamin D pathway: UV-B → skin cholecalciferol (D3) → liver 25-hydroxylation → 25-OH D3 (calcidiol, measured for stores) → kidney 1α-hydroxylation (PTH-stimulated) → 1,25-(OH)₂D3 = calcitriol (active) → binds VDR → ↑intestinal Ca²⁺ + PO₄ absorption.'},
+      {type:'clinical',text:'Primary hyperparathyroidism: ↑PTH (adenoma usually) → hypercalcaemia + hypophosphataemia. Secondary (CKD/Vit D deficiency): ↑PTH response to ↓Ca²⁺, Ca²⁺ normal/low, ↑PO₄ (CKD cannot excrete). Hypoparathyroidism (post-thyroid surgery): ↓PTH → hypocalcaemia + hyperphosphataemia.'},
+      {type:'exam',text:'Bisphosphonates: Incorporated into bone → ingested by osteoclasts → inhibit farnesyl pyrophosphate synthase → osteoclast apoptosis → ↓resorption. Used for osteoporosis, Paget's, hypercalcaemia of malignancy. SE: oesophageal ulceration (take upright + water), osteonecrosis of jaw, atypical femoral fractures.'},
+    ]},
+    {id:'body-fluids',title:'Body Fluid Compartments',searchTerm:'body fluid compartments intracellular extracellular oedema diagram',notes:[
+      {type:'key',text:'60-40-20 rule (%BW as water): TBW = 60%. ICF = 40%. ECF = 20% (interstitial 15% + plasma 5%). Neonates 75%. Elderly/obese 50% (fat has low water content). Females slightly lower (more fat).'},
+      {type:'key',text:'Ionic composition: ICF: K⁺ dominant (140 mEq/L), PO₄³⁻ + protein. ECF/plasma: Na⁺ dominant (140 mEq/L), Cl⁻ + HCO₃⁻. Na⁺ = main determinant of ECF volume. K⁺ = resting membrane potential.'},
+      {type:'key',text:'Starling forces: Capillary hydrostatic (drives out) + oncotic (draws in). Arteriolar end: net outward filtration. Venular end: net inward. Lymphatics drain remaining interstitial fluid (3–4 L/day returned to circulation).'},
+      {type:'clinical',text:'Oedema causes: ↑capillary HP (HF, venous obstruction, pregnancy). ↓Oncotic P (hypoalbuminaemia — cirrhosis, nephrotic syndrome, malnutrition — kwashiorkor). ↑Permeability (inflammation, burns, sepsis). Lymphatic obstruction (filariasis, post-mastectomy). Pitting (protein-poor) vs non-pitting/lymphoedema (protein-rich → fibrotic).'},
+      {type:'exam',text:'Plasma osmolarity formula: 2[Na⁺] + glucose/18 + BUN/2.8 (normal ~290 mOsm/kg). Osmol gap = measured − calculated osmolarity (normal <10). Elevated osmol gap: methanol, ethylene glycol, isopropanol poisoning. Gibbs-Donnan: plasma protein charge → slightly higher plasma [cations] and [osmolarity] vs interstitial.'},
+    ]},
+    {id:'hypothalamus-limbic',title:'Hypothalamus & Limbic System',searchTerm:'hypothalamus limbic system brain anatomy diagram colored illustration',notes:[
+      {type:'key',text:'Hypothalamus: Master homeostasis controller. Key nuclei: Supraoptic (ADH), Paraventricular (Oxytocin, CRH, TRH), Suprachiasmatic (circadian). Anterior ("A" = cooling) → heat dissipation, parasympathetic. Posterior ("P" = preservation) → heat conservation, sympathetic.'},
+      {type:'key',text:'Feeding regulation: Lateral hypothalamus (LH) = hunger centre (lesion → anorexia). Ventromedial (VMN) = satiety (lesion → hyperphagia). Arcuate nucleus: POMC neurons → α-MSH (anorexigenic, MC4R) + AgRP/NPY neurons (orexigenic). Leptin (adipokine from fat) → stimulates POMC, inhibits AgRP → satiety.'},
+      {type:'key',text:'Limbic system: Amygdala (fear, emotional memory), Hippocampus (memory consolidation, spatial navigation — H.M. case), Cingulate gyrus (pain, behaviour), Mammillary bodies (memory), Septal nuclei (pleasure). Papez circuit: Hippocampus → mammillary bodies → anterior thalamus → cingulate → hippocampus.'},
+      {type:'clinical',text:"Wernicke-Korsakoff: Thiamine (B1) deficiency (alcoholism) → mammillary body + thalamic damage. Wernicke's (acute, reversible with B1): confusion + ophthalmoplegia + ataxia (COA). Korsakoff's (chronic, irreversible): anterograde amnesia + confabulation (fabricates memories — patient unaware of doing so)."},
+      {type:'exam',text:'Circadian rhythm: SCN (suprachiasmatic nucleus) = master clock. Light → retinohypothalamic tract → SCN → adjusts rhythms. Controls: cortisol peak (early morning — wake), melatonin (pineal, peaks at night, inhibited by light). Disrupted by shift work, jet lag. Melatonin used to re-entrain. Sleep disorders: insomnia (↓sleep onset), sleep apnoea (intermittent hypoxia → ↑sympathetic, HTN, cardiovascular risk).'},
+    ]},
+    {id:'pain-physiology',title:'Pain Physiology & Analgesia',searchTerm:'pain pathway nociception gate control theory diagram physiology',notes:[
+      {type:'key',text:'Pain pathways: Nociceptors (free nerve endings) → Aδ (fast, sharp, first pain) + C fibres (slow, burning, second pain) → dorsal horn (laminae I, II, V) → decussates → spinothalamic tract → thalamus → cortex + limbic system.'},
+      {type:'key',text:'Gate control theory: Large Aβ fibres (touch) → activate SG inhibitory interneurons → close gate → ↓pain. C + Aδ → inhibit SG → open gate → ↑pain. Descending pathways (PAG, RVM, serotonin + NA) → close gate. Basis for TENS, acupuncture, rubbing injury site.'},
+      {type:'key',text:'Descending inhibition: PAG (periaqueductal grey) → RVM → dorsal horn. Uses endogenous opioids (β-endorphin at μ, enkephalins at δ, dynorphins at κ receptors) + noradrenaline + serotonin. Opioids → Gi/Go → ↓cAMP → K⁺ channel opening → hyperpolarisation → ↓neuronal firing.'},
+      {type:'clinical',text:'WHO analgesic ladder: Step 1 — paracetamol + NSAIDs. Step 2 — weak opioids (codeine, tramadol). Step 3 — strong opioids (morphine, oxycodone, fentanyl). NSAIDs: inhibit COX → ↓PG synthesis → ↓peripheral sensitisation + ↓central sensitisation. COX-2 selective (celecoxib) → less GI toxicity but ↑CV risk.'},
+      {type:'exam',text:'Opioid side effects (μ receptor): Analgesia, euphoria, respiratory depression (most dangerous), constipation (no tolerance), miosis (no tolerance — pinpoint pupils in overdose), physical dependence + tolerance (to analgesia + euphoria, NOT constipation + miosis). Naloxone: competitive μ antagonist → reverses respiratory depression. Short t½ → may need repeat doses.'},
+    ]},
+    {id:'exercise-physiology',title:'Exercise Physiology',searchTerm:'exercise physiology VO2 max cardiovascular response diagram',notes:[
+      {type:'key',text:'CV responses to exercise: ↑HR (primary mechanism, sympathetic) + ↑SV (↑venous return via muscle pump + respiratory pump + venoconstriction → Frank-Starling; + ↑contractility via sympathetic). CO up to 25 L/min. ↓SVR (metabolic vasodilation in active muscle — NO, CO₂, K⁺, heat).'},
+      {type:'key',text:'Respiratory responses: ↑VE (first ↑Vt then ↑RR). Driven by: ↑CO₂ production (strongest), ↑K⁺ from muscle, joint proprioceptors. PaO₂ stays normal even in intense exercise. PaCO₂ may ↓ slightly at near-maximal effort.'},
+      {type:'key',text:'Energy substrates: Low intensity → fat oxidation dominant. Moderate → mixed. High intensity → carbohydrates dominant. Maximal sprint → anaerobic glycolysis → lactate. Lactate threshold = intensity above which lactate accumulates (lactate production > clearance). Trained athletes → higher lactate threshold.'},
+      {type:'key',text:'VO₂max: Maximum O₂ consumption during exercise. Best measure of cardiorespiratory fitness. Limited mainly by CO (O₂ delivery). Training adaptations: ↑SV (eccentric hypertrophy), ↓resting HR (↑vagal tone), ↑mitochondria, ↑capillary density, ↑2,3-DPG, ↑blood volume, ↑oxidative enzymes.'},
+      {type:'exam',text:'Skeletal muscle adaptations to endurance training: ↑Type I fibre proportion (IIb → IIa), ↑mitochondrial density + enzymes (citrate synthase), ↑myoglobin (O₂ storage), ↑capillarisation. Resistance training: ↑muscle fibre cross-sectional area (hypertrophy — mainly IIa + IIb), ↑myofibrils, ↑neural recruitment. Both: ↑bone density, ↑insulin sensitivity.'},
+    ]},
+    {id:'immunity-physiology',title:'Immunology — Physiology of Immune Response',searchTerm:'immune system innate adaptive lymphocyte antibody diagram colored',notes:[
+      {type:'key',text:'Innate immunity (non-specific, immediate): Physical barriers (skin, mucosa, cilia), phagocytes (neutrophils — first to arrive, macrophages — persistent), NK cells, complement, inflammation. PRRs (TLRs, NLRs) recognise PAMPs (LPS, flagellin, dsRNA) + DAMPs (HMGB1, ATP released from damaged cells).'},
+      {type:'key',text:'Adaptive immunity (specific, slow 4–7 days, memory): Humoral — B cells → plasma cells → antibodies. Cellular — CD4⁺ Th (recognise Ag on MHC II → coordinate via cytokines), CD8⁺ Tc (recognise Ag on MHC I → kill infected/tumour cells). MHC I on all nucleated cells. MHC II on APCs (dendritic cells, macrophages, B cells).'},
+      {type:'key',text:'Antibody classes: IgG (most abundant, long-term, crosses placenta, opsonisation, complement). IgM (first produced, pentamer, complement). IgA (mucosal, dimer in secretions, breast milk). IgE (allergy + parasites, mast cells + basophils). IgD (B cell surface, antigen recognition).'},
+      {type:'clinical',text:'Anaphylaxis: Type I hypersensitivity. Prior sensitisation → IgE binds mast cells. Re-exposure → allergen crosslinks IgE → massive degranulation → histamine + leukotrienes + PGD₂ → urticaria, angioedema, bronchospasm, vasodilation → anaphylactic shock. Treat: adrenaline 0.5 mg IM (α1 vasoconstriction + β1 ↑HR + β2 bronchodilation) + antihistamines + steroids.'},
+      {type:'exam',text:'Gell & Coombs hypersensitivity: Type I (immediate, IgE, mast cells — allergy). Type II (cytotoxic, IgG/IgM vs cell surface — haemolytic anaemia, MG, Graves'). Type III (immune complex, complement + neutrophil infiltration — SLE, post-strep GN, serum sickness). Type IV (delayed, 48–72h, T cell mediated — contact dermatitis, TB test, graft rejection, T1DM).'},
+    ]},
+    {id:'blood-haematology',title:'Blood & Haematology',searchTerm:'blood cells haematology RBC haemoglobin coagulation cascade diagram',notes:[
+      {type:'key',text:'Blood: Plasma 55% (albumin 60%, globulins 36%, fibrinogen 4%; electrolytes, hormones, waste) + Formed elements 45% (RBCs 99.9%, WBCs 0.07%, platelets 0.03%). PCV/haematocrit: males 0.40–0.54, females 0.37–0.47.'},
+      {type:'key',text:'RBC: Biconcave, 7–8 μm, no nucleus/mitochondria → anaerobic ATP (for Na⁺/K⁺-ATPase + SERCA + membrane). Lifespan 120 days (extravascular haemolysis in spleen). EPO (kidney, hypoxia) stimulates erythropoiesis. Hb: 4 globin chains + 4 haem + 4 Fe²⁺.'},
+      {type:'key',text:'Coagulation: Extrinsic (TF + VII) → Xa. Intrinsic (XII, XI, IX, VIII → Xase → Xa). Common: Xa + Va (prothrombinase) → prothrombin → thrombin → fibrinogen → fibrin → XIII crosslinks. PT/INR (extrinsic + common — warfarin monitoring). aPTT (intrinsic + common — heparin monitoring).'},
+      {type:'clinical',text:'Sickle cell (HbSS): Glu → Val at β-chain position 6. Low O₂ → HbS polymerises → sickle. (1) Vaso-occlusion (bone crises, acute chest, stroke, priapism). (2) Haemolytic anaemia. (3) Functional asplenia → autosplenectomy → ↑encapsulated bacteria risk (SHiNE: S. pneumoniae, H. influenzae, N. meningitidis).'},
+      {type:'exam',text:'ABO: A (A antigen + anti-B), B (B + anti-A), AB (both antigens, no antibodies = universal recipient), O (no antigens, anti-A + anti-B = universal RBC donor). ABO incompatibility → intravascular haemolysis (complement) → DIC + renal failure. Rh incompatibility → HDN (anti-D IgG crosses placenta). Prevent: anti-D immunoglobulin to Rh-negative mothers after sensitising events.'},
+    ]},
+    {id:'renal-tubular-disorders',title:'Renal Tubular Physiology & K⁺ Homeostasis',searchTerm:'renal tubule potassium aldosterone nephron physiology diagram',notes:[
+      {type:'key',text:'K⁺ homeostasis: 98% intracellular (140 mEq/L vs plasma 3.5–5.0 mEq/L). Shift INTO cells: insulin (↑Na⁺/K⁺-ATPase), β2 agonists, alkalosis. Shift OUT: acidosis, hyperosmolarity, cell lysis. Renal K⁺ excretion: aldosterone (↑ROMK apical K⁺ channels in principal cells), ↑urine flow, ↑plasma K⁺.'},
+      {type:'key',text:'Hypokalaemia (<3.5): GI loss (vomiting → alkalosis; diarrhoea → direct K⁺ loss), renal loss (loop/thiazide diuretics, hyperaldosteronism, Bartter/Gitelman, Cushing's), ↑insulin, β2 agonists. ECG: U waves, flattened T, prolonged QT, ↑ectopics. Worsens digoxin toxicity.'},
+      {type:'key',text:'Hyperkalaemia (>5.5): ↓Renal excretion (CKD, Addison's, K⁺-sparing diuretics, ACEi/ARBs), shift out (acidosis, DKA, rhabdomyolysis, blood transfusion). ECG: peaked T (earliest) → wide QRS → sine wave → VF. Tx: Ca²⁺ gluconate (membrane stabilisation), insulin + dextrose, salbutamol, NaHCO₃, kayexalate, dialysis.'},
+      {type:'clinical',text:'Bartter syndrome: Defective loop of Henle transport (NKCC2/ROMK/barttin mutations) → Na⁺/Cl⁻ wasting → hypokalaemia + metabolic alkalosis + hyperreninaemia + normal/low BP (≡ taking furosemide). Gitelman: DCT NCC mutation (≡ thiazide) → hypokalaemia + metabolic alkalosis + ↓Ca²⁺ excretion + ↓Mg²⁺. Distinguish: Bartter ↑urine Ca²⁺; Gitelman ↓urine Ca²⁺.'},
+      {type:'exam',text:'Renal tubular acidosis (RTA): Type I (distal): ↓H⁺ secretion in collecting duct → urine pH never <5.5 → NAGMA + hypokalaemia + nephrocalcinosis/nephrolithiasis. Type II (proximal): ↓HCO₃⁻ reabsorption in PCT → Fanconi if generalised → NAGMA + hypokalaemia. Type IV: ↓aldosterone/resistance → ↓H⁺ + K⁺ excretion → NAGMA + HYPERkalaemia.'},
+    ]},
+    {id:'integrative-physiology',title:'Integrative Physiology — Fed/Fasted/Starved States',searchTerm:'metabolic pathways integration fed fasted starvation insulin glucagon',notes:[
+      {type:'key',text:'Fed state (↑insulin, ↓glucagon): Liver — glycogen synthesis (glycogenesis) + lipogenesis (↑VLDL). Muscle — glycogen synthesis + protein synthesis. Adipose — lipogenesis. ↓GNG, ↓glycogenolysis, ↓lipolysis, ↓ketogenesis. Insulin receptor: RTK → IRS-1 → PI3K → Akt → GLUT4 translocation (muscle + adipose).'},
+      {type:'key',text:'Fasted state (↓insulin, ↑glucagon): Liver glycogen depleted in ~24h → GNG (lactate, alanine, glycerol) + glycogenolysis maintains blood glucose. Muscle → ↓glucose uptake, uses FFA, produces alanine (alanine cycle). Adipose → lipolysis → FFA + glycerol. Liver → FFA → β-oxidation → ketone bodies.'},
+      {type:'key',text:'Starvation (days–weeks): Day 1–3: liver GNG + glycogenolysis. Day 3–5: ↑↑ketogenesis → brain adapts (uses ketones for 2/3 energy). Week 1+: ↑protein catabolism (muscle → alanine + glutamine for GNG). Survival strategy: spare protein by using ketones → ↓glucose need. Glucose need drops from 180 g/day to ~80 g/day.'},
+      {type:'clinical',text:'DKA: Type 1 DM or severe Type 2 stress. ↓Insulin + ↑counter-regulatory → ↑↑lipolysis → ↑FFA → β-oxidation → acetyl-CoA → ketones (OAA diverted to GNG → acetyl-CoA cannot enter TCA). Ketonaemia → HAGMA + osmotic diuresis → dehydration. Kussmaul breathing (compensatory, blows off CO₂). Fruity breath (acetone). Mx: IV fluids + insulin + K⁺ replacement.'},
+      {type:'exam',text:'Counter-regulatory hormones (↑blood glucose): Glucagon (↑glycogenolysis + GNG + ketogenesis). Cortisol (↑GNG + protein catabolism + lipolysis + insulin resistance). Adrenaline (↑glycogenolysis + lipolysis, ↓insulin secretion). GH (↑lipolysis, ↑insulin resistance). Critical in hypoglycaemia recovery. Hypoglycaemia unawareness in autonomic neuropathy: ↓adrenergic response → ↓symptoms + impaired counter-regulation.'},
+    ]},
+    {id:'pharmacology-foundations',title:'Pharmacology Foundations',searchTerm:'pharmacokinetics ADME drug receptor diagram bioavailability',notes:[
+      {type:'key',text:'Pharmacokinetics (ADME): Absorption (route, lipid-solubility, first-pass). Distribution (Vd = dose ÷ plasma concentration; large Vd = tissues > plasma = lipophilic; small Vd = confined to plasma = large/charged). Metabolism (liver Phase I: CYP450 oxidation; Phase II: conjugation → water-soluble). Excretion (kidneys — GFR + secretion − reabsorption).'},
+      {type:'key',text:'First-pass effect: Oral drugs → portal circulation → liver metabolism BEFORE systemic circulation → ↓bioavailability. High first-pass: morphine (30%), propranolol (30%), GTN (0%). Routes avoiding first-pass: IV, sublingual (GTN, buprenorphine), transdermal (fentanyl), rectal, inhaled.'},
+      {type:'key',text:'Pharmacodynamics: EC₅₀ = concentration for half-maximal effect. Efficacy = maximum effect achievable. Potency = dose for given effect (lower EC₅₀ = more potent). Full agonist (Emax = max). Partial agonist (lower Emax). Competitive antagonist (↑EC₅₀, same Emax, overcome by ↑substrate). Non-competitive (↓Emax, same EC₅₀, cannot overcome).'},
+      {type:'clinical',text:'Half-life (t½) = 0.693 × Vd ÷ CL. Steady state = 4–5 t½. Time to elimination = 4–5 t½. Renal failure: ↑t½ of renally cleared drugs → toxicity (metformin → lactic acidosis, aminoglycosides → nephro/ototoxicity, digoxin → arrhythmias). Must adjust dose or interval. eGFR guides dosing.'},
+      {type:'exam',text:'CYP450 interactions — Inducers ("Richard Poor Carries Some Alcoholic Gin"): Rifampicin, Phenytoin, Carbamazepine, St Johns Wort, Alcohol (chronic), Griseofulvin → ↑drug metabolism → ↓drug levels. Inhibitors ("Erected Keenly, Couples Get Into Very Amorous Clinches"): Erythromycin, Ketoconazole, Ciprofloxacin, Grapefruit juice, Isoniazid, Verapamil, Amiodarone, Cimetidine → ↓metabolism → ↑drug levels → toxicity risk.'},
+    ]},
+  ],
+
+  biochemistry: [
+    {id:'glycolysis',title:'Glycolysis',searchTerm:'glycolysis pathway glucose pyruvate ATP colorful biochemistry diagram',notes:[
+      {type:'story',text:'Glycolysis is like a 10-step recipe that converts one cup of glucose into energy currency (ATP). The first half of the recipe SPENDS energy (like investing money): you use 2 ATP to activate the glucose molecule and split it into two smaller pieces. The second half EARNS energy: each small piece generates 2 ATP and 1 NADH (an energy carrier). Total profit: 2 ATP (net) and 2 NADH per glucose. The most important step is Step 3 (PFK-1 — phosphofructokinase-1) — this is the \'commitment step\': once glucose passes here, it MUST continue through glycolysis. PFK-1 is controlled by the cell\'s energy status: lots of ATP → slow down; lots of AMP (low energy) → speed up. This is the main speed control for the whole pathway.'},
+      {type:'key',text:'Glycolysis: Glucose (6C) → 2 Pyruvate (3C). Cytoplasm. Net yield: 2 ATP (substrate-level phosphorylation), 2 NADH, 2 pyruvate. Occurs in ALL cells — essential for RBCs (no mitochondria → anaerobic). Can proceed without O₂.'},
+      {type:'key',text:'3 irreversible regulated steps: Step 1 — Hexokinase/Glucokinase (glucose → G6P, traps glucose intracellularly). Step 3 — PFK-1 (F6P → F1,6-BP, RATE-LIMITING, main regulatory step). Step 10 — Pyruvate kinase (PEP → pyruvate, second major control point).'},
+      {type:'mnemonic',text:'10 steps: "Goodness Gracious, Father Franklin Did Go By Picking Pumpkins Properly" — Glucose, G6P, F6P, F1,6BP, (DHAP+G3P), 1,3-BPG, 3-PG, 2-PG, PEP, Pyruvate. Steps 6–10 = energy-generating phase (2 ATP + 2 NADH per G3P × 2).'},
+      {type:'key',text:'PFK-1 regulation (energy sensor): Activated by ↑AMP (low energy), ↑F-2,6-BP (insulin signal via PFK-2). Inhibited by ↑ATP (high energy), ↑citrate (TCA cycle full, FAs being oxidised). This is the key allosteric switch between glycolysis and GNG.'},
+      {type:'clinical',text:'Pyruvate kinase deficiency: Most common glycolytic enzyme deficiency. RBCs cannot generate enough ATP → rigid, haemolyse early → congenital haemolytic anaemia. 2,3-DPG accumulates upstream → right-shifts O₂ curve → better O₂ delivery (partial compensation). Osmotic fragility test normal (unlike hereditary spherocytosis).'},
+    ]},
+    {id:'tca-cycle',title:'TCA (Krebs) Cycle',searchTerm:'TCA Krebs cycle citric acid acetyl CoA NADH colorful biochemistry diagram',notes:[
+      {type:'story',text:'The TCA (Krebs) cycle is like a magical wheel that keeps spinning — it takes acetyl-CoA (the broken-down product of carbohydrates, fats, AND proteins) and extracts all its energy by removing hydrogen atoms (as NADH and FADH₂) and releasing CO₂ (which you breathe out). Think of it as a laundry machine that keeps going around: each spin (one turn of the cycle) loads dirty laundry (acetyl-CoA) → strips the hydrogen off → ejects CO₂ → produces clean hydrogen carriers (NADH, FADH₂) that go to the electron transport chain (ETC) to make most of the cell\'s ATP. The wheel never stops — it produces 3 NADH + 1 FADH₂ + 1 GTP per turn, 2 turns per glucose molecule.'},
+      {type:'key',text:'TCA cycle: Mitochondrial matrix. Entry: Acetyl-CoA (2C) + OAA (4C) → Citrate (6C). Per turn: 3 NADH + 1 FADH₂ + 1 GTP + 2 CO₂ released. Per glucose (2 turns): 6 NADH + 2 FADH₂ + 2 GTP.'},
+      {type:'key',text:'8 intermediates: Citrate → Isocitrate → α-Ketoglutarate → Succinyl-CoA → Succinate → Fumarate → Malate → OAA (regenerated to accept next acetyl-CoA). OAA is both substrate and product — must be maintained.'},
+      {type:'mnemonic',text:'"Citrate Is Krebs Starting Substrate For Making OAA" (CIKSSFO: Citrate, Isocitrate, α-Ketoglutarate, Succinyl-CoA, Succinate, Fumarate, Malate, OAA). Or: "Citrate Isnt Kinky? Some Say For Males, Oxaloacetate."'},
+      {type:'key',text:'Regulated steps (all produce NADH): Citrate synthase (OAA+acetyl-CoA → citrate, inhibited by ↑NADH, ↑ATP, ↑citrate). Isocitrate dehydrogenase (produces first CO₂ + NADH, inhibited by ↑NADH, activated by ↑ADP, ↑Ca²⁺). α-KG dehydrogenase (produces second CO₂ + NADH, same regulators, requires same cofactors as PDH).'},
+      {type:'exam',text:'ETC (oxidative phosphorylation): NADH → Complex I → CoQ → Complex III → cytochrome c → Complex IV → O₂ + H₂O. FADH₂ enters at Complex II → CoQ (bypasses Complex I → fewer protons pumped → fewer ATP). ATP synthase (Complex V) uses proton gradient. Yield: NADH ≈ 2.5 ATP, FADH₂ ≈ 1.5 ATP. Total per glucose ≈ 30–32 ATP.'},
+    ]},
+    {id:'gluconeogenesis',title:'Gluconeogenesis',searchTerm:'gluconeogenesis pathway liver fasting glucose synthesis diagram',notes:[
+      {type:'story',text:'GNG is like a factory that makes new glucose from scrap materials when the main supply (food) runs out. It only runs in the liver and kidneys. It uses three main scraps: amino acids from muscle breakdown (most important), lactate from anaerobic exercise (Cori cycle — the lactate \'recycling loop\' between muscle and liver), and glycerol from fat breakdown. Four special enzymes in GNG work BACKWARDS compared to glycolysis — they are the \'emergency bypass roads\' that get around the irreversible one-way streets of glycolysis. The most important concept: glucose-6-phosphatase (the enzyme that releases free glucose from the liver) is ABSENT in muscle — so muscle cannot donate glucose to the bloodstream, only to itself.'},
+      {type:'key',text:'GNG: New glucose from non-carbohydrate precursors. Primarily liver (90%) + kidneys (10%). Active during fasting, starvation, prolonged exercise, stress. Maintains blood glucose for glucose-obligate tissues (brain, RBCs, adrenal medulla, testes).'},
+      {type:'key',text:'GNG substrates — GOAL: Glycerol (from lipolysis of TAG, enters as DHAP). Odd-chain fatty acids (→ propionyl-CoA → succinyl-CoA → OAA). Amino acids (glucogenic — ALL except leucine + lysine which are purely ketogenic). Lactate (Cori cycle — anaerobic muscle → liver).'},
+      {type:'key',text:'4 unique GNG enzymes (bypass irreversible glycolytic steps): (1) Pyruvate carboxylase (pyruvate → OAA, mitochondria, biotin cofactor, activated by ↑acetyl-CoA). (2) PEPCK (OAA → PEP, cytoplasm). (3) Fructose-1,6-bisphosphatase (F1,6BP → F6P, inhibited by AMP + F-2,6-BP). (4) Glucose-6-phosphatase (G6P → glucose, liver + kidney ONLY — why muscle cannot release free glucose into blood).'},
+      {type:'clinical',text:"Cori cycle: Muscle anaerobic glycolysis → lactate → blood → liver GNG → glucose → blood → muscle. Net cost: 6 ATP consumed by liver. Redistributes metabolic burden (muscle spares NAD⁺ regeneration). Clinically: tumours consume glucose → produce lactate → liver converts to glucose → Warburg effect + cancer-associated lactic acidosis."},
+      {type:'exam',text:'Metformin mechanism: Inhibits mitochondrial Complex I → ↓ATP → ↑AMP:ATP ratio → AMPK activation → phosphorylates and inhibits PEPCK + G6Pase (↓GNG) + ACC (↓lipogenesis). Net: ↓hepatic glucose output. Does not stimulate insulin → no hypoglycaemia alone. Also ↑peripheral glucose uptake. First-line T2DM drug.'},
+    ]},
+    {id:'pentose-phosphate-pathway',title:'Pentose Phosphate Pathway (PPP)',searchTerm:'pentose phosphate pathway NADPH G6PD biochemistry diagram',notes:[
+      {type:'story',text:'The PPP is the cell\'s NADPH factory and nucleotide building-block supplier running alongside glycolysis. NADPH is like the cell\'s \'reducing power\' — it is used for three main jobs: (1) building fatty acids (like manufacturing new material), (2) protecting the cell from oxidative damage by regenerating glutathione (the cell\'s antioxidant shield), and (3) powering the \'respiratory burst\' in phagocytes (white blood cells exploding with oxidants to kill bacteria). G6PD deficiency disables this factory in red blood cells — without NADPH, RBCs have no antioxidant defence → oxidative stress destroys the cells → haemolytic anaemia, especially when challenged by certain drugs (primaquine) or infections.'},
+      {type:'key',text:'PPP (hexose monophosphate shunt): Starts from G6P. Oxidative phase (irreversible): G6P → 6-phosphogluconate → ribulose-5-P + CO₂. Produces 2 NADPH per G6P. Non-oxidative phase (reversible): interconverts sugars, links to glycolysis/GNG via F6P + G3P.'},
+      {type:'key',text:'Products and functions: NADPH — reductive biosynthesis (FA synthesis, cholesterol, steroid synthesis), antioxidant defence (reduces glutathione via glutathione reductase → neutralises H₂O₂ + free radicals), NADPH oxidase (phagocyte respiratory burst → kills bacteria). Ribose-5-phosphate — nucleotide synthesis (DNA, RNA, ATP, CoA, FAD, NAD⁺, NADP⁺).'},
+      {type:'key',text:'Rate-limiting enzyme: G6PD (glucose-6-phosphate dehydrogenase) — first step of oxidative phase. Activity highest in: RBCs (most dependent on NADPH for GSH → antioxidant defence against oxidative haemolysis), liver, adrenal cortex (steroidogenesis), lactating mammary glands (FA synthesis).'},
+      {type:'clinical',text:'G6PD deficiency (X-linked recessive, ~400 million worldwide): Cannot produce NADPH → cannot regenerate GSH → oxidative stress → Hb oxidation → Heinz bodies (denatured Hb) → haemolytic anaemia. Triggered by: primaquine, dapsone, fava beans, infections, naphthalene (moth balls). Diagnosis: Heinz body stain (brilliant cresyl blue) + G6PD enzyme assay. Bite cells on blood film (macrophages remove Heinz bodies).'},
+      {type:'exam',text:'Chronic granulomatous disease (CGD): NADPH oxidase (phagocyte enzyme) deficient → cannot produce superoxide (O₂⁻) for respiratory burst → cannot kill catalase-positive organisms (S. aureus, Aspergillus, Klebsiella, Serratia, Nocardia). Recurrent severe infections, lymphadenopathy, granuloma formation. Diagnosis: dihydrorhodamine (DHR) flow cytometry. Distinguish from G6PD deficiency which affects all cells, not just phagocytes.'},
+    ]},
+    {id:'fatty-acid-metabolism',title:'Fatty Acid Metabolism',searchTerm:'beta oxidation fatty acid synthesis biochemistry pathway diagram',notes:[
+      {type:'story',text:'Fat burning (β-oxidation) is like chopping a long chain sausage into 2-unit pieces, extracting energy from each cut. Fatty acids are activated in the cytoplasm → transported into the mitochondria (via the carnitine shuttle — like a ferry crossing) → chopped 2 carbons at a time, each cut releasing acetyl-CoA (enters TCA cycle) + NADH + FADH₂ (enter ETC). Fats produce more ATP per gram than carbohydrates (why bears use fat for hibernation energy). Fat synthesis (lipogenesis) does the opposite — runs in the cytoplasm, uses NADPH. The key regulatory link: malonyl-CoA (the first building block of new fat) BLOCKS the carnitine ferry — so you cannot simultaneously build and break down fat in the same cell. This elegant switch is controlled by insulin (build fat) vs glucagon/AMPK (burn fat).'},
+      {type:'key',text:'β-Oxidation (FA breakdown): Mitochondrial matrix (VLCFA also in peroxisomes). Each cycle removes 2C as acetyl-CoA + produces 1 FADH₂ + 1 NADH. Palmitate (16C) → 7 cycles → 8 acetyl-CoA + 7 FADH₂ + 7 NADH → 106 ATP (gross) − 2 ATP (activation) = ~104 ATP net.'},
+      {type:'key',text:'Carnitine shuttle (rate-limiting step of β-oxidation): Long-chain FAs (>12C) cannot cross inner mitochondrial membrane alone. CPT-1 (outer membrane) → acyl-carnitine → crosses via translocase → CPT-2 (inner membrane) releases acyl-CoA inside. CPT-1 inhibited by malonyl-CoA → prevents futile cycling with FA synthesis (when making FAs in cytoplasm → cannot simultaneously break them down in mitochondria).'},
+      {type:'key',text:'FA synthesis (lipogenesis): Cytoplasm. Rate-limiting: Acetyl-CoA carboxylase (ACC) — acetyl-CoA → malonyl-CoA (requires biotin + ATP). Activated by insulin + ↑citrate. Inhibited by glucagon + AMP (AMPK → phosphorylates ACC → inactive). FAS complex (huge multi-enzyme) elongates chain using NADPH + malonyl-CoA. Product: palmitate (16C).'},
+      {type:'clinical',text:'Ketogenesis (liver mitochondria, starvation/DKA): ↑β-oxidation → ↑acetyl-CoA; simultaneously OAA diverted to GNG → acetyl-CoA cannot enter TCA → HMG-CoA → acetoacetate (some converted to β-hydroxybutyrate + acetone). Ketones exported to: brain (2/3 of brain energy in starvation), heart, kidney, muscle. NOT used by liver (lacks thiophorase) or RBCs (no mitochondria).'},
+      {type:'exam',text:'Odd-chain fatty acid metabolism: Terminal 3C → propionyl-CoA (→ methylmalonyl-CoA by propionyl-CoA carboxylase, biotin cofactor) → succinyl-CoA (by methylmalonyl-CoA mutase, requires B12/adenosylcobalamin as cofactor) → enters TCA. B12 deficiency → ↑methylmalonyl-CoA → methylmalonic acidaemia → neurological damage (myelination disruption). Distinction from folate deficiency — only B12 deficiency causes elevated methylmalonic acid.'},
+    ]},
+    {id:'amino-acid-metabolism',title:'Amino Acid Metabolism & Urea Cycle',searchTerm:'amino acid metabolism urea cycle transamination diagram biochemistry',notes:[
+      {type:'story',text:'Proteins are like Lego towers — to use the individual bricks (amino acids) for energy or as glucose, you must first remove the nitrogen \'connector piece\'. Step 1 is transamination (moving the amino group to α-ketoglutarate, making glutamate — like passing the nitrogen to a collector molecule). Step 2 is deamination (removing it as ammonium, NH₄⁺ — the toxic waste). Step 3 is the urea cycle (converting toxic NH₄⁺ into safe urea for urinary excretion). The urea cycle runs only in the liver — which is why liver failure → ammonia accumulates → hepatic encephalopathy. The remaining carbon skeleton (keto acid) can either enter gluconeogenesis to make glucose (glucogenic AAs) or make ketone bodies (ketogenic AAs: leucine and lysine).'},
+      {type:'key',text:'Nitrogen removal: Step 1 — Transamination: Amino acid + α-KG → α-keto acid + glutamate (by ALT, AST — require pyridoxal phosphate/B6). Step 2 — Oxidative deamination: Glutamate + NAD⁺ → α-KG + NH₄⁺ (by glutamate dehydrogenase, mitochondria). NH₄⁺ → urea cycle.'},
+      {type:'key',text:'Urea cycle (liver only): NH₄⁺ + CO₂ → carbamoyl phosphate (CPS-I, mitochondria, rate-limiting, N-acetylglutamate activator) → + ornithine → citrulline (exits mitochondria) → + aspartate → argininosuccinate → arginine + fumarate → arginine → urea + ornithine (returns to mitochondria). Net: 4 ATP consumed per urea molecule.'},
+      {type:'mnemonic',text:'Essential AAs (PVT TIM HaLL): Phenylalanine, Valine, Tryptophan, Threonine, Isoleucine, Methionine, Histidine (semi-essential), arginine (semi-essential), Leucine, Lysine. Leucine + Lysine = ONLY purely ketogenic AAs (cannot contribute to glucose). Tryptophan → serotonin + niacin (NAD⁺ precursor — deficient in pellagra + carcinoid tumour).'},
+      {type:'clinical',text:'Phenylketonuria (PKU): Autosomal recessive. PAH deficiency → ↑Phenylalanine (competes with LNAA transporters → ↓brain Tyr/Trp). Features: intellectual disability (postnatal — brain development), fair skin/hair/blue eyes (↓melanin), mousy/musty odour (phenylpyruvate in urine). Diagnosed by neonatal heel-prick screening (MS-MS). Treatment: Phe-restricted diet + Tyr supplementation throughout life.'},
+      {type:'exam',text:'Liver injury markers: ALT (alanine aminotransferase) — liver-specific (Ala + α-KG ↔ pyruvate + Glu). AST (aspartate aminotransferase) — liver + cardiac + skeletal muscle (less specific). ALT:AST <1 in viral hepatitis (ALT >> AST). AST:ALT ≥ 2:1 in alcoholic hepatitis (B6 depletion impairs ALT synthesis more; mitochondrial AST released by alcohol). ALP + GGT: cholestasis + hepatic infiltration + bone disease (ALP alone). GGT: most sensitive marker for alcohol use.'},
+    ]},
+    {id:'dna-replication-transcription',title:'DNA Replication, Transcription & Translation',searchTerm:'DNA replication transcription translation RNA polymerase ribosome codon anticodon',notes:[
+      {type:'key',text:'DNA replication (semiconservative): Each daughter gets 1 old + 1 new strand. 5'→3' synthesis of new strand (template read 3'→5'). Key enzymes: Helicase (unwinds), Primase (RNA primer), DNA Pol III/δ (prokaryote/eukaryote main polymerase — no primer synthesis), DNA Pol I (removes primer, fills gap), Ligase (seals nicks), Topoisomerase I/II (relieves supercoiling — target of fluoroquinolones).'},
+      {type:'key',text:'Transcription (DNA → mRNA): RNA Pol II transcribes mRNA from promoter (TATA box, −25 upstream). mRNA processing (eukaryotes): (1) 5' 7-methylguanosine cap (protects, required for ribosome binding). (2) 3' poly-A tail (stability + nuclear export). (3) Splicing: spliceosome (snRNPs) removes introns, joins exons. Alternative splicing → 1 gene → multiple proteins.'},
+      {type:'key',text:'Translation (mRNA → protein): Ribosome = 40S + 60S → 80S (eukaryotic). Initiation: 5' cap recognition → small subunit + initiator Met-tRNA → AUG start codon → large subunit joins. Elongation: aminoacyl-tRNA enters A site → peptide bond (peptidyl transferase) → translocation A→P→E. Termination: stop codon (UAA, UAG, UGA) → release factor → polypeptide released.'},
+      {type:'clinical',text:'Rifampicin (rifampin): Binds bacterial RNA polymerase β-subunit → blocks transcription → bactericidal. Key antibiotic for TB (first-line, with isoniazid, pyrazinamide, ethambutol), meningococcal prophylaxis, MRSA adjunct. Powerful CYP inducer → many drug interactions. Resistance: rpoB gene mutation (detectable by GeneXpert).'},
+      {type:'exam',text:'Key antibiotic targets in translation: Aminoglycosides (30S ribosome → misreading) + Tetracyclines (block aminoacyl-tRNA binding to A site, 30S). Chloramphenicol (peptidyl transferase inhibition, 50S). Macrolides/Lincosamides (block translocation, 50S). "Buy AT 30, CELL at 50": 30S: Aminoglycosides, Tetracyclines; 50S: Chloramphenicol, Erythromycin (macrolides), Lincomycin, Linezolid.'},
+    ]},
+    {id:'enzyme-kinetics',title:'Enzyme Kinetics & Inhibition',searchTerm:'Michaelis Menten enzyme kinetics inhibition Lineweaver Burk diagram',notes:[
+      {type:'story',text:'Enzymes are biological catalysts — they speed up chemical reactions without being consumed. Km (Michaelis constant) measures how tightly an enzyme grabs its substrate: LOW Km = high affinity (enzyme is \'happy\' with very little substrate). Vmax = maximum speed when enzyme is fully saturated (all active sites occupied). Competitive inhibitors are like decoys — they look like the real substrate and compete for the active site (you can overwhelm them with excess real substrate → Vmax unchanged but needs more substrate = ↑Km). Non-competitive inhibitors are like jamming a spanner in the machinery elsewhere — they change the enzyme\'s shape so it works slower regardless of how much substrate is present (↓Vmax, same Km). This distinction is crucial for drugs: statins, methotrexate, sulfonamides are all competitive inhibitors.'},
+      {type:'key',text:'Michaelis-Menten: v = Vmax × [S] ÷ (Km + [S]). Km = [S] at ½Vmax. Low Km = high affinity (enzyme "happy" at low substrate). Vmax ∝ enzyme concentration. Assumes: one substrate, no product inhibition, steady state (ES complex constant).'},
+      {type:'key',text:'Competitive inhibition: Inhibitor mimics substrate → competes for active site. ↑apparent Km (↓affinity), Vmax UNCHANGED (same maximum if enough substrate added). Examples: methotrexate (inhibits DHFR, mimics dihydrofolate), statins (inhibit HMG-CoA reductase, mimic HMG-CoA), sulfonamides (mimic PABA, inhibit bacterial folate synthesis).'},
+      {type:'key',text:'Non-competitive inhibition: Binds allosteric site (not active site) → ↓catalytic rate regardless of substrate. ↓Vmax, Km UNCHANGED. Cannot overcome with ↑substrate. Examples: aspirin (irreversible COX acetylation), most allosteric enzyme regulation in metabolic pathways. Uncompetitive: binds only ES complex → ↓both Km + Vmax.'},
+      {type:'mnemonic',text:'Lineweaver-Burk plot (1/v vs 1/[S]): Y-intercept = 1/Vmax; X-intercept = −1/Km. Competitive inhibitor: SAME y-intercept (same Vmax), different x-intercept (higher −1/Km) → lines rotate around y-axis. Non-competitive: SAME x-intercept (same Km), different y-intercept (lower Vmax) → lines cross on x-axis.'},
+      {type:'exam',text:'Allosteric enzymes: Sigmoidal v vs [S] curve (not hyperbolic like MM). Show cooperativity (like Hb-O₂ binding). R state (relaxed, high affinity) vs T state (tense, low affinity). Homotropic allosteric (substrate itself is regulator, e.g., Hb). Heterotropic allosteric (different molecule regulates, e.g., 2,3-DPG on Hb, BPG, AMP on PFK-1). Hill coefficient (n): >1 = positive cooperativity.'},
+    ]},
+    {id:'henderson-hasselbalch',title:'Henderson-Hasselbalch & Buffers',searchTerm:'Henderson Hasselbalch buffer bicarbonate blood pH diagram chemistry',notes:[
+      {type:'story',text:'pH = pKa + log([base]/[acid]). For blood: pH = 6.1 + log([HCO₃⁻] / (0.03 × PCO₂)). This looks complex but the key insight is simple: the numerator (HCO₃⁻) is controlled by the KIDNEYS (slow — hours to days). The denominator (PCO₂) is controlled by the LUNGS (fast — seconds to minutes). When blood is too acidic: lungs IMMEDIATELY breathe faster to blow off CO₂ (↓denominator → ↑ratio → ↑pH). Kidneys then slowly retain more HCO₃⁻ (↑numerator → ↑ratio → ↑pH). Two organs, one equation, one pH — elegant biological engineering. The fact that pKa (6.1) is far from normal blood pH (7.4) seems wrong, but because this is an OPEN system (CO₂ continuously exhaled), it remains the most powerful buffer system in the body.'},
+      {type:'key',text:'H-H equation: pH = pKa + log([A⁻]/[HA]) = pKa + log([conjugate base]/[weak acid]). Bicarbonate buffer: pH = 6.1 + log([HCO₃⁻] ÷ 0.03 × PCO₂). pKa of this system = 6.1, yet the system is effective at pH 7.4 because it is OPEN — lungs continuously remove CO₂ + kidneys continuously adjust HCO₃⁻.'},
+      {type:'key',text:'Why bicarbonate buffer is ideal despite pKa far from pH 7.4: An open buffer system can maintain any pH by adjusting concentrations even when pKa is distant. The two-organ control (lungs = CO₂, kidneys = HCO₃⁻) allows rapid + fine-tuned regulation. Most other body buffers are closed (e.g., plasma proteins, phosphate) and work independently.'},
+      {type:'key',text:'Other body buffers: Plasma proteins (albumin — histidine imidazole groups, pKa ~6.5). Haemoglobin (major intracellular buffer — deoxyHb better buffer than oxyHb, Haldane effect: CO₂ loading in tissues → Hb becomes better H⁺ buffer just as more H⁺ is generated). Phosphate buffer (HPO₄²⁻/H₂PO₄⁻, pKa 6.8 — important in tubular fluid + intracellular).'},
+      {type:'clinical',text:'Clinical application: Metabolic acidosis (e.g., DKA) → ↓HCO₃⁻. Using H-H: to maintain pH 7.4, ratio [HCO₃⁻]/PCO₂ must be maintained. Lungs respond by ↓PCO₂ (Kussmaul breathing) — partial compensation. pH may still be 7.30 (partially compensated metabolic acidosis). For every 1 mEq/L ↓HCO₃⁻, PCO₂ should ↓ by 1.2 mmHg.'},
+      {type:'exam',text:'Derivation of H-H from Henderson-Hasselbalch: Ka = [H⁺][A⁻]/[HA] → [H⁺] = Ka × [HA]/[A⁻] → take −log both sides → −log[H⁺] = −log(Ka) + log([A⁻]/[HA]) → pH = pKa + log([A⁻]/[HA]). For bicarbonate: HA = H₂CO₃ (≈ 0.03 × PCO₂ since [H₂CO₃] is tiny but CO₂(aq) ∝ PCO₂). Isohydric principle: all buffer pairs in a compartment are simultaneously in equilibrium — cannot change one without changing all.'},
+    ]},
+    {id:'vitamins-cofactors',title:'Vitamins & Cofactors',searchTerm:'vitamins deficiency biochemistry B12 folate thiamine diagram',notes:[
+      {type:'story',text:'Vitamins are like essential tools that enzymes need to work — without the right tool, the enzyme is useless even if it is present in perfect amounts. B vitamins are coenzymes: B1 (thiamine) → PDH and TCA enzymes (energy metabolism — deficiency → beriberi, Wernicke\'s). B2 (riboflavin) → FAD, FMN (electron carriers). B3 (niacin) → NAD⁺, NADP⁺ (the most important energy carriers). B6 → all aminotransferases (ALT, AST). B9 (folate) + B12 → DNA synthesis (deficiency → megaloblastic anaemia). B12 UNIQUELY also needs myelin maintenance — deficiency causes permanent neurological damage (SACD). Fat-soluble vitamins (ADEK) store in fat — deficiency takes months to develop but toxicity is possible (unlike water-soluble which are renally excreted).'},
+      {type:'key',text:'Fat-soluble vitamins (ADEK — stored in adipose/liver, toxicity possible): A (retinol — night vision, cell differentiation, immune function; deficiency → night blindness, xerophthalmia, Bitot's spots; excess → teratogenic). D (calcitriol — Ca²⁺/PO₄ homeostasis). E (antioxidant, ↓lipid peroxidation). K (cofactor for γ-carboxylation of clotting factors II, VII, IX, X, protein C, S + osteocalcin).'},
+      {type:'key',text:"Water-soluble B vitamins as coenzymes: B1/Thiamine (TPP) — PDH, α-KG DH, transketolase (PPP), BCKA DH. B2/Riboflavin (FMN, FAD) — ETC (Complex I, II), β-oxidation. B3/Niacin (NAD⁺, NADP⁺) — glycolysis, TCA, β-oxidation. B5/Pantothenic acid (CoA) — acyl-CoA derivatives. B6/Pyridoxal phosphate — transamination (ALT, AST), glycogen phosphorylase, heme synthesis. B7/Biotin — carboxylases (pyruvate carboxylase, ACC, propionyl-CoA carboxylase). B9/Folate (THF) — one-carbon transfer, purine/pyrimidine synthesis. B12/Cobalamin — methylmalonyl-CoA mutase + methionine synthase."},
+      {type:'key',text:"Vitamin B1 (Thiamine) deficiency: Wernicke's encephalopathy (acute, reversible with thiamine): Confusion + Ophthalmoplegia + Ataxia (COA). Caused by: alcoholism (poor intake + impaired absorption), hyperemesis gravidarum, malnutrition. Korsakoff's psychosis (chronic, irreversible mammillary body damage): anterograde amnesia + confabulation. Wet beriberi (high-output HF, oedema). Dry beriberi (peripheral neuropathy, 'glove and stocking'). Never give glucose before thiamine (→ precipitates/worsens Wernicke's)."},
+      {type:'clinical',text:"Vitamin B9 (Folate) vs B12: Both needed for dTMP synthesis (via methionine synthase → methylation reactions). Deficiency of either → megaloblastic anaemia (↑MCV, hypersegmented neutrophils, ↑homocysteine). KEY DISTINCTION: B12 also needed for methylmalonyl-CoA mutase → B12 deficiency → ↑methylmalonic acid. B12 deficiency → subacute combined degeneration of spinal cord (posterior columns + lateral corticospinal tracts). Folate deficiency does NOT cause neurological disease. Serum MMA + homocysteine: both ↑ in B12 deficiency; only ↑homocysteine in folate deficiency."},
+      {type:'exam',text:'Vitamin C (Ascorbic acid): Required for hydroxylation of proline + lysine in collagen synthesis (by prolyl + lysyl hydroxylase — requires Fe²⁺ + vitamin C as cofactor). Deficiency → Scurvy (perifollicular haemorrhages, bleeding gums, corkscrew hairs, poor wound healing, anaemia). Also: ↑dietary iron absorption (reduces Fe³⁺ → Fe²⁺). Antioxidant (regenerates vitamin E). Biotin (B7): cofactor for all carboxylase enzymes — "ABC carboxylases": Acetyl-CoA carboxylase (FA synthesis), Pyruvate carboxylase (GNG), Propionyl-CoA carboxylase (odd-chain FAs), 3-methylcrotonyl-CoA carboxylase (leucine catabolism). Avidin in raw egg whites → biotin deficiency (binds biotin, prevents absorption). Deficiency: dermatitis, alopecia, ataxia.'},
+    ]},
+    {id:'cholesterol-lipoproteins',title:'Cholesterol Metabolism & Lipoproteins',searchTerm:'cholesterol lipoprotein LDL HDL VLDL atherosclerosis pathway diagram',notes:[
+      {type:'story',text:'Cholesterol is not evil — it is ESSENTIAL for cell membranes, steroid hormones, bile acids, and vitamin D. The problem is EXCESS cholesterol in the WRONG place (atherosclerotic plaques). Lipoproteins are like specialised delivery trucks carrying cholesterol and fats through the bloodstream: chylomicrons (huge trucks carrying dietary fat from gut to body), VLDL (liver trucks carrying newly made fat), LDL (\'bad\' — delivers cholesterol to tissues, excess deposits in artery walls), HDL (\'good\' — collects cholesterol from tissues and returns it to liver = reverse cholesterol transport). Statins work by inhibiting the cholesterol factory (HMG-CoA reductase) → liver makes less cholesterol → liver upregulates LDL receptors → pulls more LDL from blood → ↓plasma LDL.'},
+      {type:'key',text:'Cholesterol biosynthesis (mevalonate pathway, all nucleated cells, mainly liver): Acetyl-CoA → HMG-CoA → mevalonate (by HMG-CoA reductase — RATE-LIMITING, inhibited by statins + ↑cholesterol, activated by insulin, inhibited by glucagon) → → → farnesyl-PP → squalene → cholesterol. Also produces: CoQ10, dolichol, isoprenoids (protein prenylation — Ras, Rho).'},
+      {type:'key',text:'Lipoprotein classes (density increases as lipid ↓): Chylomicrons (dietary fat → lymph → blood, apoB-48, degraded by lipoprotein lipase/LPL in capillaries of fat/muscle → chylomicron remnant → liver). VLDL (liver → blood, apoB-100, carries endogenous TG → IDL → LDL). LDL (mainly cholesterol, apoB-100, taken up by cells via LDL receptor — regulated by cellular cholesterol). HDL (reverse cholesterol transport, liver + gut, apoA-1, LCAT — most atheroprotective).'},
+      {type:'key',text:'LDL receptor regulation: ↓cellular cholesterol → ↑LDLR expression (SREBPs transcription factors cleaved → enter nucleus) → ↑LDL uptake → ↑cellular cholesterol. Familial hypercholesterolaemia (FH): Autosomal dominant LDL receptor mutation → ↓LDL clearance → ↑↑LDL. PCSK9 (destroys LDL receptors → ↑LDL). PCSK9 inhibitors (evolocumab, alirocumab) → ↓PCSK9 → ↑LDLR → ↓LDL dramatically.'},
+      {type:'clinical',text:'Statins: Competitive inhibitors of HMG-CoA reductase → ↓mevalonate → ↓cholesterol synthesis → ↑hepatic LDLR expression → ↑LDL clearance → ↓plasma LDL (primary goal). Also: ↓VLDL, modest ↑HDL, pleiotropic effects (↓inflammation, ↓platelet aggregation, ↑endothelial function). Most important drug class for ↓CV risk. SE: myopathy (↑CK, ↑if combined with fibrates/CYP3A4 inhibitors), hepatotoxicity (rare), ↑T2DM risk.'},
+      {type:'exam',text:'Atherosclerosis pathogenesis: Endothelial injury (smoking, hypertension, DM, dyslipidaemia) → ↑LDL entry into intima → LDL oxidised by free radicals → ox-LDL ingested by macrophages (scavenger receptors, not downregulated by cholesterol) → foam cells → fatty streak → smooth muscle cell migration + proliferation → fibrous cap → unstable plaque → plaque rupture → thrombus formation → MI/stroke.'},
+    ]},
+    {id:'purine-pyrimidine',title:'Purine & Pyrimidine Synthesis',searchTerm:'purine pyrimidine nucleotide synthesis gout uric acid diagram',notes:[
+      {type:'key',text:'Purines (A, G — double ring, 6-membered + 5-membered): De novo synthesis (liver mainly) — built on ribose-5-phosphate backbone (from PPP), requires PRPP (phosphoribosyl pyrophosphate). Energy-costly: 5 ATP per purine. Glutamine, glycine, aspartate, CO₂, formate (from folate one-carbon units) are building block donors. First committed purine = IMP (inosine monophosphate) → AMP or GMP.'},
+      {type:'key',text:'Pyrimidines (C, T, U — single ring, 6-membered): Ring made first (from carbamoyl phosphate + aspartate), then attached to ribose-5-P. UMP is common precursor → CTP (by CTP synthetase) or UMP → dUMP → dTMP (by thymidylate synthase, requires 5,10-methylene THF = folate cofactor → oxidised to DHF → reduced back by DHFR = target of methotrexate, trimethoprim).'},
+      {type:'key',text:'Salvage pathway: Recycle purine bases (hypoxanthine, guanine, adenine) → nucleotides via HGPRT (hypoxanthine-guanine phosphoribosyltransferase). Requires PRPP. More energy-efficient than de novo synthesis. Critical in brain + rapidly dividing cells.'},
+      {type:'clinical',text:'Gout: Uric acid (final product of purine catabolism in humans — lack uricase unlike other mammals) → supersaturation → monosodium urate crystals in joints + soft tissues. Negatively birefringent needle-shaped crystals under polarised light. Acute gout Tx: NSAIDs (indomethacin), colchicine (inhibits tubulin polymerisation → ↓neutrophil migration). Prophylaxis: allopurinol (xanthine oxidase inhibitor → ↓uric acid production). Febuxostat (non-purine XO inhibitor). Probenecid (↑uric acid excretion, blocks URAT1).'},
+      {type:'exam',text:"Lesch-Nyhan syndrome: X-linked recessive HGPRT deficiency → cannot salvage hypoxanthine + guanine → ↑PRPP available → ↑de novo purine synthesis → ↑uric acid production → severe gout. Neurological: self-mutilation (biting lips/fingers), choreoathetosis, intellectual disability, spasticity. Allopurinol treats hyperuricaemia but not neurological features (mechanism unclear — possibly ↓dopamine synthesis). Orotic aciduria: UMP synthase deficiency (de novo pyrimidine synthesis) → ↑orotic acid in urine → megaloblastic anaemia (↓pyrimidines for DNA) that does NOT respond to B12 or folate. Differentiate from B12/folate deficiency by ↑urinary orotic acid."},
+    ]},
+    {id:'collagen-connective-tissue',title:'Collagen, Connective Tissue & Extracellular Matrix',searchTerm:'collagen synthesis types connective tissue elastin fibronectin Ehlers-Danlos',notes:[
+      {type:'key',text:'Collagen synthesis steps: (1) Procollagen α chains synthesised on RER (signal peptide). (2) Hydroxylation of Pro → Hydroxyproline + Lys → Hydroxylysine (by prolyl/lysyl hydroxylase — requires vitamin C + Fe²⁺). (3) Glycosylation of hydroxylysine. (4) Triple helix formation (3 α chains wind around each other → procollagen). (5) Secreted to ECM → propeptides cleaved (procollagen peptidase) → tropocollagen. (6) Cross-linking: lysyl oxidase (requires Cu²⁺) → covalent cross-links → tensile strength.'},
+      {type:'key',text:'Collagen types (most important): Type I (most abundant, skin/bone/tendon/scar tissue — 90% of body collagen, BONE — osteogenesis imperfecta). Type II (cartilage). Type III (reticulin, skin/blood vessels/granulation tissue — fetal then replaced by type I). Type IV (basement membranes — only non-fibrillar, network-forming; defective in Alport syndrome). Type VII (anchoring fibrils at dermoepidermal junction — defective in epidermolysis bullosa dystrophica).'},
+      {type:'mnemonic',text:'Collagen types and locations — "Be Careful, Return To Bone": Type I (Bone, tendon, skin), Type II (Cartilage), Type III (Reticulin — fetal, vessels), Type IV (Trans-basal membrane — basement membranes).'},
+      {type:'clinical',text:'Osteogenesis imperfecta (OI): Defective type I collagen (COL1A1/COL1A2 mutations). Brittle bones (multiple fractures from minimal trauma), blue sclerae (thin collagen → underlying choroid visible), deafness (ossicles), dentinogenesis imperfecta. AD inheritance. Ehlers-Danlos syndrome: multiple types, defects in collagen synthesis/structure/processing or fibronectin/tenascin → hyperextensible skin, hypermobile joints, easy bruising, vascular type = risk of arterial rupture. Scurvy (Vit C deficiency) → ↓hydroxylation → weak collagen.'},
+      {type:'exam',text:'Elastin: Provides recoil (rubber-like). Cross-linked by lysyl oxidase (same as collagen, Cu²⁺ required). Rich in proline + glycine (like collagen) but also valine + alanine. Tropoelastin → elastin fibres. Fibrillin-1 scaffolds elastin (FBN1 mutation → Marfan syndrome: tall stature, arachnodactyly, lens subluxation, aortic root dilation, mitral valve prolapse). Fibronectin: glycoprotein, bridges collagen + integrins on cell surface. Laminin: major component of basement membrane, binds type IV collagen + integrins. Heparan sulphate proteoglycans: perlecan in basement membranes — major filter (charge + size barrier in glomerulus).'},
+    ]},
+    {id:'cell-signalling',title:'Cell Signalling & Signal Transduction',searchTerm:'cell signalling G protein cAMP receptor tyrosine kinase MAPK diagram',notes:[
+      {type:'key',text:'G-protein coupled receptors (GPCRs): 7-transmembrane domain. Gs → ↑adenylyl cyclase → ↑cAMP → ↑PKA → phosphorylates target proteins. Gi → ↓cAMP. Gq → ↑phospholipase C → IP3 (→ Ca²⁺ release from ER) + DAG (→ PKC activation). Examples: β-adrenoceptors (Gs), M2/α2 (Gi), M1/M3, α1 (Gq).'},
+      {type:'key',text:'Receptor tyrosine kinases (RTKs): Insulin receptor, growth factor receptors (EGFR, PDGFR, VEGFR). Ligand binding → dimerisation → trans-autophosphorylation of tyrosine residues → recruits adaptor proteins (Grb2 → Sos → Ras → Raf → MEK → ERK = MAPK pathway → gene transcription). Also: PI3K → PIP3 → Akt (PKB) → cell survival + protein synthesis + GLUT4 translocation.'},
+      {type:'key',text:'cAMP signalling: adenylyl cyclase → cAMP → PKA → phosphorylates: glycogen phosphorylase kinase (↑glycogenolysis), HSL (↑lipolysis in adipose), CREB transcription factor (gene expression changes). Terminated by phosphodiesterase (PDE) → 5'AMP. PDE inhibitors: caffeine (↑cAMP in CNS), sildenafil (↑cGMP in smooth muscle → vasodilation, inhibits PDE5), theophylline (bronchodilation, ↑cAMP in airway smooth muscle).'},
+      {type:'clinical',text:'Oncogenes + tumour suppressors: Oncogenes (gain-of-function mutations → constitutive signalling → uncontrolled growth): ras (most common oncogene in human cancers — G-protein stuck in active state), HER2/EGFR (↑RTK), Bcl-2 (↓apoptosis), Myc (↑transcription). Tumour suppressors (loss-of-function → ↓growth control): p53 (guardian of genome, ↑apoptosis + cell cycle arrest — mutated in >50% cancers), Rb (inhibits E2F → ↓G1→S transition).'},
+      {type:'exam',text:'Second messengers summary: cAMP (Gs-coupled → PKA → most hormones including glucagon, adrenaline β, TSH, FSH, LH, PTH, calcitonin, ACTH, GH, ADH V2). IP3/DAG (Gq-coupled → Ca²⁺ + PKC → Gq hormones: ACh M1/M3, α1 adrenergic, angiotensin II, GnRH, TRH, oxytocin). Ca²⁺/calmodulin → MLCK (smooth muscle contraction), CaM kinases (synaptic plasticity), calcineurin (T cell activation — inhibited by cyclosporin + tacrolimus → immunosuppression). Tyrosine kinase → MAPK/Akt (insulin, growth factors, EPO, TPO).'},
+    ]},
+    {id:'dna-damage-repair',title:'DNA Damage, Repair & Cell Cycle',searchTerm:'DNA damage repair cell cycle checkpoint p53 cancer mutation',notes:[
+      {type:'key',text:'Cell cycle: G1 (growth, synthesis of proteins for DNA replication) → S (DNA synthesis + centrosome duplication) → G2 (growth, prepare for mitosis) → M (mitosis: Prophase, Metaphase, Anaphase, Telophase, Cytokinesis) → G1 again. G0 = quiescent (permanent cells: neurons, cardiomyocytes — cannot re-enter cycle; stem cells cycle slowly). Interphase = G1 + S + G2.'},
+      {type:'key',text:'Cell cycle checkpoints: G1/S checkpoint (restriction point): Rb (retinoblastoma protein) holds cell in G1 by binding + inactivating E2F. CDK4/6 + cyclin D → phosphorylate Rb → Rb releases E2F → S phase entry. p16/INK4a inhibits CDK4/6. p53 → ↑p21 → inhibits CDK → ↓Rb phosphorylation → cell cycle arrest. G2/M checkpoint: CDK1 + cyclin B (MPF, maturation-promoting factor) → mitosis entry. DNA damage → ATM/ATR → Chk1/Chk2 → ↓CDK activity → arrest.'},
+      {type:'key',text:'DNA repair mechanisms: BER (base excision repair): damaged single base → DNA glycosylase removes base → AP endonuclease → DNA polymerase + ligase. NER (nucleotide excision repair): bulky adducts (UV-induced pyrimidine dimers) → recognise distortion → excise 12–30 nucleotide segment → resynthesis. Mismatch repair (MMR): mismatched bases from replication errors → MSH2, MLH1 → excise + correct. DSBR (double-strand break repair): NHEJ (non-homologous end joining, error-prone) or HR (homologous recombination, uses sister chromatid, error-free, requires BRCA1/2).'},
+      {type:'clinical',text:'Xeroderma pigmentosum (XP): Autosomal recessive defect in NER. Cannot repair UV-induced pyrimidine dimers → ↑skin mutations → extreme photosensitivity + ↑↑risk of skin cancers (squamous cell, basal cell, melanoma). Must avoid UV light completely. Cockayne syndrome (also NER defect, transcription-coupled): premature ageing, neurodegeneration, no ↑skin cancer risk. Lynch syndrome (HNPCC): AD germline mutation in MMR genes (MLH1, MSH2, MSH6, PMS2) → microsatellite instability → ↑colorectal, endometrial, ovarian cancers at young age.'},
+      {type:'exam',text:'p53 (TP53): "Guardian of the genome." Activated by DNA damage (ATM/ATR → MDM2 dissociation → p53 stable). p53 actions: (1) Transcribes p21 → inhibits CDK → G1 arrest → time for repair. (2) Transcribes PUMA, BAX → apoptosis if damage irreparable. (3) Transcribes p48 → NER. Mutated in >50% of all human cancers. Li-Fraumeni syndrome: germline TP53 mutation → ↑multiple cancers (breast, brain, adrenal, sarcomas) from childhood. MDM2 amplification: inactivates p53 → seen in sarcomas.'},
+    ]},
+    {id:'metabolism-integration',title:'Integration of Metabolism',searchTerm:'metabolic pathways integration liver muscle adipose tissue diagram',notes:[
+      {type:'key',text:'Key organ metabolic roles: Liver (metabolic hub — GNG, glycogenolysis, β-oxidation, ketogenesis, urea cycle, lipid synthesis, bile, drug metabolism). Muscle (major glucose + FFA consumer during exercise; cannot export glucose = no G6Pase; alanine cycle exports N to liver). Adipose (stores TG as lipid droplets; lipolysis releases FFA + glycerol → liver; secretes leptin, adiponectin). Brain (glucose-obligate normally; adapts to ketones in starvation; NO significant glycogen stores; high O₂ demand).'},
+      {type:'key',text:'Regulatory hormones at a glance: Insulin (anabolic — ↑glycolysis, ↑glycogenesis, ↑lipogenesis, ↑protein synthesis; ↓GNG, ↓glycogenolysis, ↓lipolysis, ↓ketogenesis). Glucagon (catabolic — ↑GNG, ↑glycogenolysis, ↑lipolysis, ↑ketogenesis; ↓glycolysis, ↓glycogenesis, ↓lipogenesis — liver only). Cortisol (catabolic — ↑GNG, ↑protein catabolism, ↑lipolysis, ↑insulin resistance). Adrenaline (↑glycogenolysis, ↑lipolysis, ↓insulin secretion, ↑glucagon secretion).'},
+      {type:'key',text:'Metabolic pathway compartmentalisation: Cytoplasm — glycolysis, PPP, FA synthesis, GNG (partial). Mitochondria — TCA cycle, β-oxidation, ketogenesis, pyruvate dehydrogenase, ETC, urea cycle (partial: CPS-I, ornithine carbamoyltransferase). Both cytoplasm + mitochondria — FA activation (cytoplasm), amino acid catabolism, GNG (PEPCK in mitochondria or cytoplasm depending on species).'},
+      {type:'clinical',text:'AMPK (AMP-activated protein kinase): Energy sensor — activated by ↑AMP:ATP ratio (low energy state). Actions: ↓ACC (↓malonyl-CoA → ↑β-oxidation via disinhibition of CPT-1), ↓HMG-CoA reductase (↓cholesterol synthesis), ↑GLUT4 translocation (↑glucose uptake), ↓GNG, ↓lipogenesis. Metformin activates AMPK (via Complex I inhibition). Exercise activates AMPK. Adiponectin activates AMPK (adipokine — low in obesity → insulin resistance).'},
+      {type:'exam',text:'Respiratory quotient (RQ) = CO₂ produced ÷ O₂ consumed. Glucose = 1.0 (C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O). Fat = 0.7 (more H relative to O → more O₂ needed). Protein ≈ 0.8. Mixed diet ≈ 0.85. Clinical: RQ >1.0 = net lipogenesis (excess carbohydrate intake → converting glucose to fat; seen in overfeeding, especially in ventilated patients → ↑CO₂ production → difficulty weaning from ventilator). Low protein diet after major surgery → RQ approaches 0.7 (fat oxidation dominant).'},
+    ]},
+  ],
+};
+
+};
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let currentSection = 'home';
+let openTopics = new Set();
+let doneTopics = new Set();
+try { doneTopics = new Set(JSON.parse(localStorage.getItem('medatlas_done') || '[]')); } catch(e) {}
+const loadingSet = new Set();
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+const NAV_CLASSES = {home:'nl-home',anatomy:'nl-anat',physiology:'nl-physio',biochemistry:'nl-biochem'};
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  currentSection = name;
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.className = 'nav-link';
+  });
+  const btn = document.getElementById('nl-' + name);
+  if (btn && NAV_CLASSES[name]) btn.classList.add(NAV_CLASSES[name]);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+const ICONS = {key:'📌',mnemonic:'🧠',clinical:'🏥',exam:'❓',story:'📖'};
+const LABELS = {key:'Key Concept',mnemonic:'Mnemonic',clinical:'Clinical Pearl',exam:'Exam Tip',story:'Beginner Story — Read This First'};
+const COLORS = {anatomy:'var(--anatomy)',physiology:'var(--physio)',biochemistry:'var(--biochem)'};
+
+// ════════════════════════════════════════════
+// RENDER TOPICS
+// ════════════════════════════════════════════
+function renderTopics(subject, filter = '') {
+  const container = document.getElementById('topics-' + subject);
+  const topics = CONTENT[subject];
+  const fl = filter.toLowerCase();
+  const filtered = fl ? topics.filter(t =>
+    t.title.toLowerCase().includes(fl) ||
+    t.notes.some(n => n.text.toLowerCase().includes(fl))
+  ) : topics;
+
+  container.innerHTML = filtered.map((t, i) => {
+    const isDone = doneTopics.has(t.id);
+    const isOpen = openTopics.has(t.id);
+    return `<div class="topic-card${isDone?' done':''}${isOpen?' open':''}" id="card-${t.id}">
+      <div class="topic-header" onclick="toggleTopic('${t.id}')">
+        <span class="topic-num">${String(i+1).padStart(2,'0')}</span>
+        <span class="topic-name" style="color:${isDone?'var(--physio)':'var(--text)'}">${t.title}</span>
+        <span class="done-badge">✓ Done</span>
+        <span class="topic-toggle">▼</span>
+      </div>
+      <div class="topic-body">
+        <div class="notes-list">
+          ${t.notes.map(n=>`<div class="note-item ${n.type}">
+            <span class="note-icon">${ICONS[n.type]||'•'}</span>
+            <div><div class="note-label">${LABELS[n.type]||n.type}</div>${n.text}</div>
+          </div>`).join('')}
+        </div>
+        <div class="topic-actions">
+          <button class="action-btn img-btn" id="imgbtn-${t.id}" onclick="toggleImages('${t.id}','${t.searchTerm.replace(/'/g, '\\')}')" title="Medical illustrations & diagrams">
+            🖼 Illustrations
+          </button>
+          ${subject === 'anatomy' ? `<button class="action-btn cadav-btn" id="cadavbtn-${t.id}" onclick="toggleCadaveric('${t.id}','${t.searchTerm.replace(/'/g,'\\')}')" title="Cadaveric dissection images">🔬 Cadaveric</button>` : ''}
+          ${(t.id === 'embryology-basics' || t.id === 'developmental-anatomy') ? '<a class="action-btn unsw-btn" href="https://embryology.med.unsw.edu.au" target="_blank" rel="noopener" title="UNSW Sydney Embryology">🎓 UNSW Embryology ↗</a>' : ''}
+          <button class="action-btn done-btn${isDone?' marked':''}" id="donebtn-${t.id}" onclick="toggleDone('${t.id}')">
+            ${isDone?'✓ Marked Done':'○ Mark as Done'}
+          </button>
+        </div>
+        <div class="image-gallery" id="gal-${t.id}">
+          <div class="gal-header">
+            <span class="gal-title">🖼 Medical Illustrations — Wikimedia Commons (CC Licensed)</span>
+            <span class="gal-source"><a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(t.searchTerm)}" target="_blank" rel="noopener">View all ↗</a></span>
+          </div>
+          <div class="gal-grid" id="galgrid-${t.id}"></div>
+        </div>
+        ${subject === 'anatomy' ? `<div class="image-gallery gal2-wrap" id="cadavgal-${t.id}"><div class="gal-header"><span class="gal-title">🔬 Cadaveric Dissection — Wikimedia Commons</span><span class="gal-source"><a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(t.searchTerm+' cadaver')}" target="_blank" rel="noopener">View all ↗</a></span></div><div class="gal-grid" id="cadavgrid-${t.id}"></div></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  updateProgress(subject);
+}
+
+// ════════════════════════════════════════════
+// TOGGLE TOPIC
+// ════════════════════════════════════════════
+function toggleTopic(id) {
+  const card = document.getElementById('card-'+id);
+  if (!card) return;
+  if (openTopics.has(id)) { openTopics.delete(id); card.classList.remove('open'); }
+  else { openTopics.add(id); card.classList.add('open'); }
+}
+
+// ════════════════════════════════════════════
+// MARK DONE
+// ════════════════════════════════════════════
+function toggleDone(id) {
+  if (doneTopics.has(id)) doneTopics.delete(id); else doneTopics.add(id);
+  try { localStorage.setItem('medatlas_done', JSON.stringify([...doneTopics])); } catch(e){}
+  const card = document.getElementById('card-'+id);
+  const btn = document.getElementById('donebtn-'+id);
+  const nameEl = card ? card.querySelector('.topic-name') : null;
+  const isDone = doneTopics.has(id);
+  if (card) card.classList.toggle('done', isDone);
+  if (btn) { btn.classList.toggle('marked', isDone); btn.textContent = isDone ? '✓ Marked Done' : '○ Mark as Done'; }
+  if (nameEl) nameEl.style.color = isDone ? 'var(--physio)' : 'var(--text)';
+  updateProgress(currentSection);
+}
+
+// ════════════════════════════════════════════
+// PROGRESS
+// ════════════════════════════════════════════
+function updateProgress(subject) {
+  if (!CONTENT[subject]) return;
+  const topics = CONTENT[subject];
+  const done = topics.filter(t => doneTopics.has(t.id)).length;
+  const pct = (done / topics.length) * 100;
+  const bar = document.getElementById('prog-'+subject);
+  const label = document.getElementById('prog-label-'+subject);
+  if (bar) bar.style.width = pct + '%';
+  if (label) label.textContent = `${done} / ${topics.length} done`;
+}
+
+// ════════════════════════════════════════════
+// IMAGE FETCHING — Wikimedia Commons API
+// ════════════════════════════════════════════
+async function fetchWikimediaImages(searchTerm, limit=9) {
+  const q = encodeURIComponent(searchTerm);
+  const searchRes = await fetch(
+    `https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=${q}&srnamespace=6&srlimit=${limit+3}&format=json&origin=*`
+  );
+  const searchData = await searchRes.json();
+  const results = (searchData.query && searchData.query.search) || [];
+  if (!results.length) return [];
+  const titles = results.slice(0,limit).map(r => r.title).join('|');
+  const infoRes = await fetch(
+    `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=imageinfo&iiprop=url|thumburl|mime&iiurlwidth=600&format=json&origin=*`
+  );
+  const infoData = await infoRes.json();
+  const pages = Object.values((infoData.query && infoData.query.pages) || {});
+  return pages
+    .filter(p => p.imageinfo && p.imageinfo[0] && p.imageinfo[0].mime && p.imageinfo[0].mime.startsWith('image/'))
+    .map(p => ({
+      title: (p.title||'').replace('File:','').replace(/_/g,' ').replace(/\.[a-z]{2,5}$/i,''),
+      thumb: p.imageinfo[0].thumburl || p.imageinfo[0].url,
+      full: p.imageinfo[0].url
+    }))
+    .filter(img => img.thumb);
+}
+
+function renderImageGrid(images, containerId) {
+  const grid = document.getElementById(containerId);
+  if (!grid) return;
+  if (!images.length) {
+    grid.innerHTML = '<div class="gal-empty">No images found for this search.</div>';
+    return;
+  }
+  grid.innerHTML = images.map(img => {
+    const safeTitle = img.title.replace(/"/g,'&quot;');
+    const safeFull = img.full.replace(/'/g,'%27');
+    const safeCaption = img.title.replace(/'/g,"\'");
+    return `<div class="gal-img-wrap" onclick="openLightbox('${safeFull}','${safeCaption}')" title="${safeTitle}">
+      <img src="${img.thumb}" alt="${safeTitle}" loading="lazy" onerror="this.parentElement.style.display='none'">
+    </div>`;
+  }).join('');
+}
+
+const loadingCadav = new Set();
+async function toggleCadaveric(topicId, searchTerm) {
+  const gal = document.getElementById('cadavgal-'+topicId);
+  const grid = document.getElementById('cadavgrid-'+topicId);
+  const btn = document.getElementById('cadavbtn-'+topicId);
+  if (!gal || !grid) return;
+  if (gal.classList.contains('visible')) {
+    gal.classList.remove('visible');
+    if (btn) btn.classList.remove('active');
+    return;
+  }
+  gal.classList.add('visible');
+  if (btn) btn.classList.add('active');
+  if (grid.children.length > 0) return;
+  if (loadingCadav.has(topicId)) return;
+  loadingCadav.add(topicId);
+  grid.innerHTML = '<div class="gal-loading">🔬 Searching for cadaveric dissection images...</div>';
+  try {
+    let images = await fetchWikimediaImages(searchTerm + ' cadaveric dissection specimen', 8);
+    if (!images.length) images = await fetchWikimediaImages(searchTerm + ' human cadaver anatomy', 8);
+    if (!images.length) {
+      grid.innerHTML = `<div class="gal-empty">No cadaveric images found on this search. <a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(searchTerm+' cadaver')}" target="_blank" rel="noopener">Search Wikimedia ↗</a></div>`;
+    } else { renderImageGrid(images, 'cadavgrid-'+topicId); }
+  } catch(e) {
+    grid.innerHTML = '<div class="gal-empty">⚠️ Could not load cadaveric images.</div>';
+  }
+  loadingCadav.delete(topicId);
+}
+
+async function toggleImages(topicId, searchTerm) {
+  const gal = document.getElementById('gal-'+topicId);
+  const grid = document.getElementById('galgrid-'+topicId);
+  const btn = document.getElementById('imgbtn-'+topicId);
+  if (!gal || !grid) return;
+
+  if (gal.classList.contains('visible')) {
+    gal.classList.remove('visible');
+    if (btn) btn.classList.remove('active');
+    return;
+  }
+  gal.classList.add('visible');
+  if (btn) btn.classList.add('active');
+  if (grid.children.length > 0) return; // already loaded
+  if (loadingSet.has(topicId)) return;
+  loadingSet.add(topicId);
+
+  grid.innerHTML = '<div class="gal-loading">🔍 Fetching medical images from Wikimedia Commons...</div>';
+
+  try {
+    // Step 1: Search Wikimedia Commons for image files
+    const q = encodeURIComponent(searchTerm);
+    const searchRes = await fetch(
+      `https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=${q}&srnamespace=6&srlimit=12&format=json&origin=*`
+    );
+    const searchData = await searchRes.json();
+    const results = (searchData.query && searchData.query.search) || [];
+
+    if (!results.length) {
+      grid.innerHTML = `<div class="gal-empty">No images found for this topic. <a href="https://commons.wikimedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">Search manually ↗</a></div>`;
+      loadingSet.delete(topicId); return;
+    }
+
+    // Step 2: Get image info (thumbnail URLs + MIME type)
+    const titles = results.slice(0,9).map(r => r.title).join('|');
+    const infoRes = await fetch(
+      `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=imageinfo&iiprop=url|thumburl|mime&iiurlwidth=500&format=json&origin=*`
+    );
+    const infoData = await infoRes.json();
+    const pages = Object.values((infoData.query && infoData.query.pages) || {});
+
+    const images = pages
+      .filter(p => p.imageinfo && p.imageinfo[0] && p.imageinfo[0].mime && p.imageinfo[0].mime.startsWith('image/'))
+      .map(p => ({
+        title: (p.title || '').replace('File:','').replace(/_/g,' ').replace(/\.[a-z]{2,5}$/i,''),
+        thumb: p.imageinfo[0].thumburl || p.imageinfo[0].url,
+        full: p.imageinfo[0].url
+      }))
+      .filter(img => img.thumb);
+
+    if (!images.length) {
+      grid.innerHTML = `<div class="gal-empty">Images found but thumbnails unavailable. <a href="https://commons.wikimedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">View on Wikimedia ↗</a></div>`;
+    } else {
+      grid.innerHTML = images.map(img => {
+        const safeTitle = img.title.replace(/"/g,'&quot;');
+        const safeFull = img.full.replace(/'/g,'%27');
+        const safeCaption = img.title.replace(/'/g,"\\'");
+        return `<div class="gal-img-wrap" onclick="openLightbox('${safeFull}','${safeCaption}')" title="${safeTitle}">
+          <img src="${img.thumb}" alt="${safeTitle}" loading="lazy" onerror="this.parentElement.style.display='none'">
+        </div>`;
+      }).join('');
+    }
+  } catch(e) {
+    grid.innerHTML = `<div class="gal-empty">⚠️ Could not load images — check your internet connection. <a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(searchTerm)}" target="_blank" rel="noopener">Try Wikimedia directly ↗</a></div>`;
+  }
+  loadingSet.delete(topicId);
+}
+
+// ════════════════════════════════════════════
+// LIGHTBOX
+// ════════════════════════════════════════════
+function openLightbox(url, caption) {
+  document.getElementById('lbImg').src = url;
+  document.getElementById('lbCaption').textContent = caption + ' — Wikimedia Commons (CC Licensed)';
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lbImg').src = '';
+  document.body.style.overflow = '';
+}
+function closeLightboxBg(e) { if (e.target === document.getElementById('lightbox')) closeLightbox(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// ════════════════════════════════════════════
+// FILTER / SEARCH
+// ════════════════════════════════════════════
+function filterTopics(subject, query) { renderTopics(subject, query); }
+
+function handleGlobalSearch(q) {
+  if (!q) return;
+  const subjects = ['anatomy','physiology','biochemistry'];
+  for (const s of subjects) {
+    if (CONTENT[s].some(t => t.title.toLowerCase().includes(q.toLowerCase()) || t.notes.some(n => n.text.toLowerCase().includes(q.toLowerCase())))) {
+      showSection(s);
+      filterTopics(s, q);
+      return;
+    }
+  }
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+['anatomy','physiology','biochemistry'].forEach(s => renderTopics(s));
+showSection('home');
+</script>
+</body>
+</html>
